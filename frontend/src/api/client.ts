@@ -18,7 +18,17 @@ apiClient.interceptors.request.use((config) => {
 });
 
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const contentType = String(response.headers?.['content-type'] || '');
+    if (contentType.includes('text/html') || typeof response.data === 'string') {
+      return Promise.reject(
+        new Error(
+          'Backend API is not connected. Set VITE_API_BASE_URL to your live Render backend URL (ending with /api) and redeploy.'
+        )
+      );
+    }
+    return response;
+  },
   (error) => {
     if (error.response?.status === 401) {
       const currentPath = window.location.pathname;
@@ -38,6 +48,12 @@ export function getApiErrorMessage(err: unknown, fallback = 'Something went wron
     if (Array.isArray(detail) && detail.length > 0 && detail[0]?.msg) {
       return String(detail[0].msg).replace(/^Value error,\s*/i, '');
     }
+    if (!err.response) {
+      return 'Cannot reach the backend API server. Verify Render is running and CORS_ORIGINS includes this frontend URL.';
+    }
+  }
+  if (err instanceof Error && err.message.includes('Backend API is not connected')) {
+    return err.message;
   }
   return fallback;
 }
