@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0f9ff"/>
+      <stop offset="100%" stop-color="#ecfeff"/>
+    </linearGradient>
+    <linearGradient id="tier1Top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+    <linearGradient id="tier2Top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#14b8a6"/>
+    </linearGradient>
+    <linearGradient id="tier3Top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <filter id="dropShadow" x="-10%" y="-10%" width="125%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.14"/>
+    </filter>
+    <marker id="arrowDown" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="760" fill="url(#bgGrad)"/>
+
+  <!-- Header -->
+  <text x="600" y="48" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="800" fill="#0f172a">
+    MediCare — 3D Layered System Architecture
+  </text>
+  <text x="600" y="74" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#475569">
+    3-Tier Decoupled Architecture: React TypeScript SPA  •  FastAPI REST + JWT/RBAC  •  Neon PostgreSQL 18.7
+  </text>
+
+  <!-- TIER 1: 3D Slab -->
+  <g filter="url(#dropShadow)">
+    <!-- 3D Side Extrusion -->
+    <polygon points="150,245 1070,245 1045,268 125,268" fill="#0369a1"/>
+    <polygon points="1070,120 1070,245 1045,268 1045,143" fill="#075985"/>
+    <!-- Main Face -->
+    <rect x="125" y="143" width="920" height="125" rx="14" fill="url(#tier1Top)"/>
+    <text x="155" y="174" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="800" fill="#ffffff">
+      TIER 1 — PRESENTATION LAYER (React 18 + TypeScript + Vite + Tailwind CSS v4)
+    </text>
+    <!-- Inner Cards -->
+    <rect x="155" y="190" width="205" height="60" rx="10" fill="rgba(255,255,255,0.95)"/>
+    <text x="257" y="215" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#0c4a6e">Public &amp; Help Center</text>
+    <text x="257" y="235" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">Home, Doctors, Booking, /help</text>
+
+    <rect x="378" y="190" width="205" height="60" rx="10" fill="rgba(255,255,255,0.95)"/>
+    <text x="480" y="215" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#0f766e">Patient Portal</text>
+    <text x="480" y="235" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">Book, Reschedule, Print Rx/Slip</text>
+
+    <rect x="601" y="190" width="205" height="60" rx="10" fill="rgba(255,255,255,0.95)"/>
+    <text x="703" y="215" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#0369a1">Doctor Workspace</text>
+    <text x="703" y="235" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">Slots, Notes, Print Rx</text>
+
+    <rect x="824" y="190" width="200" height="60" rx="10" fill="rgba(255,255,255,0.95)"/>
+    <text x="924" y="215" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#1e293b">Admin Console</text>
+    <text x="924" y="235" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">KPIs, Charts, CSV, SEPM</text>
+  </g>
+
+  <!-- Connector 1 -> 2 -->
+  <line x1="600" y1="272" x2="600" y2="328" stroke="#0f766e" stroke-width="3" marker-end="url(#arrowDown)"/>
+  <rect x="445" y="286" width="310" height="24" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="600" y="302" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">
+    Axios REST JSON + Bearer JWT (HTTPS / CORS)
+  </text>
+
+  <!-- TIER 2: 3D Slab -->
+  <g filter="url(#dropShadow)">
+    <polygon points="150,438 1070,438 1045,461 125,461" fill="#115e59"/>
+    <polygon points="1070,313 1070,438 1045,461 1045,336" fill="#134e4a"/>
+    <rect x="125" y="336" width="920" height="125" rx="14" fill="url(#tier2Top)"/>
+    <text x="155" y="367" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="800" fill="#ffffff">
+      TIER 2 — APPLICATION &amp; SECURITY LAYER (Python + FastAPI + Pydantic v2)
+    </text>
+
+    <rect x="155" y="383" width="275" height="60" rx="10" fill="rgba(255,255,255,0.95)"/>
+    <text x="292" y="408" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#0f766e">Auth &amp; RBAC Middleware</text>
+    <text x="292" y="428" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">bcrypt, HS256 JWT, Strong Password Policy</text>
+
+    <rect x="448" y="383" width="275" height="60" rx="10" fill="rgba(255,255,255,0.95)"/>
+    <text x="585" y="408" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#0369a1">Modular REST Routes</text>
+    <text x="585" y="428" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">11 Routers (Auth, Doctors, Billing, Reports)</text>
+
+    <rect x="741" y="383" width="283" height="60" rx="10" fill="rgba(255,255,255,0.95)"/>
+    <text x="882" y="408" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Core Business Services</text>
+    <text x="882" y="428" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">Double-Booking Guard, Reschedule, Auto-Bill</text>
+  </g>
+
+  <!-- Connector 2 -> 3 -->
+  <line x1="600" y1="465" x2="600" y2="521" stroke="#0f766e" stroke-width="3" marker-end="url(#arrowDown)"/>
+  <rect x="435" y="479" width="330" height="24" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="600" y="495" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">
+    SQLAlchemy 2 ORM + psycopg2 SSL Pool (sslmode=require)
+  </text>
+
+  <!-- TIER 3: 3D Slab -->
+  <g filter="url(#dropShadow)">
+    <polygon points="150,636 1070,636 1045,659 125,659" fill="#020617"/>
+    <polygon points="1070,511 1070,636 1045,659 1045,534" fill="#0f172a"/>
+    <rect x="125" y="534" width="920" height="125" rx="14" fill="url(#tier3Top)"/>
+    <text x="155" y="565" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="800" fill="#ffffff">
+      TIER 3 — PERSISTENCE LAYER (Neon Cloud PostgreSQL 18.7)
+    </text>
+
+    <rect x="155" y="582" width="420" height="60" rx="10" fill="rgba(255,255,255,0.12)" stroke="rgba(94,234,212,0.4)"/>
+    <text x="365" y="607" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#5eead4">8 Normalized Relational Tables</text>
+    <text x="365" y="627" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">users, departments, doctors, appointments, prescriptions, medical_records, bills, staff</text>
+
+    <rect x="595" y="582" width="429" height="60" rx="10" fill="rgba(255,255,255,0.12)" stroke="rgba(56,189,248,0.4)"/>
+    <text x="809" y="607" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#7dd3fc">Database Constraints &amp; Partial Unique Index</text>
+    <text x="809" y="627" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#e2e8f0">ix_unique_active_doctor_slot ON (doctor_id, date, slot) WHERE status != 'Cancelled'</text>
+  </g>
+
+  <text x="600" y="722" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#64748b">
+    MediCare Hospital Management System (SEPM Academic Project) — Fictional Demonstration Environment
+  </text>
+</svg>

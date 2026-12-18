@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780">
+  <defs>
+    <linearGradient id="ucBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#eff6ff"/>
+    </linearGradient>
+    <filter id="ucShadow" x="-10%" y="-10%" width="125%" height="130%">
+      <feDropShadow dx="2" dy="4" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="780" fill="url(#ucBg)"/>
+  <text x="600" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" font-weight="800" fill="#0f172a">
+    MediCare — UML Use Case Diagram
+  </text>
+  <text x="600" y="66" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#475569">
+    Actors (Public Visitor, Patient, Doctor, Admin) &amp; Role-Protected System Boundaries
+  </text>
+
+  <!-- System Boundary Box -->
+  <g filter="url(#ucShadow)">
+    <rect x="260" y="92" width="680" height="650" rx="20" fill="#ffffff" stroke="#0c4a6e" stroke-width="2.5"/>
+    <rect x="260" y="92" width="680" height="40" rx="20" fill="#0c4a6e"/>
+    <rect x="260" y="114" width="680" height="18" fill="#0c4a6e"/>
+    <text x="600" y="118" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="800" fill="#ffffff">
+      MediCare Hospital Management System
+    </text>
+  </g>
+
+  <!-- Actor 1: Public Visitor (Top Left) -->
+  <g stroke="#0369a1" stroke-width="3" fill="none">
+    <circle cx="110" cy="180" r="18" fill="#e0f2fe"/>
+    <line x1="110" y1="198" x2="110" y2="250"/>
+    <line x1="80" y1="218" x2="140" y2="218"/>
+    <line x1="110" y1="250" x2="86" y2="288"/>
+    <line x1="110" y1="250" x2="134" y2="288"/>
+  </g>
+  <text x="110" y="310" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="800" fill="#0369a1">Public Visitor</text>
+
+  <!-- Actor 2: Patient (Bottom Left) -->
+  <g stroke="#0f766e" stroke-width="3" fill="none">
+    <circle cx="110" cy="450" r="18" fill="#ccfbf1"/>
+    <line x1="110" y1="468" x2="110" y2="520"/>
+    <line x1="80" y1="488" x2="140" y2="488"/>
+    <line x1="110" y1="520" x2="86" y2="558"/>
+    <line x1="110" y1="520" x2="134" y2="558"/>
+  </g>
+  <text x="110" y="580" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="800" fill="#0f766e">Patient</text>
+
+  <!-- Actor 3: Doctor (Top Right) -->
+  <g stroke="#0284c7" stroke-width="3" fill="none">
+    <circle cx="1090" cy="240" r="18" fill="#e0f2fe"/>
+    <line x1="1090" y1="258" x2="1090" y2="310"/>
+    <line x1="1060" y1="278" x2="1120" y2="278"/>
+    <line x1="1090" y1="310" x2="1066" y2="348"/>
+    <line x1="1090" y1="310" x2="1114" y2="348"/>
+  </g>
+  <text x="1090" y="370" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="800" fill="#0284c7">Doctor</text>
+
+  <!-- Actor 4: Admin (Bottom Right) -->
+  <g stroke="#1e293b" stroke-width="3" fill="none">
+    <circle cx="1090" cy="520" r="18" fill="#e2e8f0"/>
+    <line x1="1090" y1="538" x2="1090" y2="590"/>
+    <line x1="1060" y1="558" x2="1120" y2="558"/>
+    <line x1="1090" y1="590" x2="1066" y2="628"/>
+    <line x1="1090" y1="590" x2="1114" y2="628"/>
+  </g>
+  <text x="1090" y="650" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="800" fill="#1e293b">Administrator</text>
+
+  <!-- Use Case Ovals -->
+  <g filter="url(#ucShadow)">
+    <!-- Left / Shared -->
+    <ellipse cx="440" cy="175" rx="140" ry="26" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="440" y="180" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#0c4a6e">Browse Departments, Doctors &amp; Help</text>
+
+    <ellipse cx="440" cy="245" rx="140" ry="26" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="440" y="250" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#0c4a6e">Register (Strong Password) &amp; Login</text>
+
+    <!-- Patient Use Cases -->
+    <ellipse cx="440" cy="340" rx="140" ry="26" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+    <text x="440" y="345" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#115e59">Book, Reschedule &amp; Cancel Visits</text>
+
+    <ellipse cx="440" cy="415" rx="140" ry="26" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+    <text x="440" y="420" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#115e59">Print Visit Slip &amp; Digital Rx</text>
+
+    <ellipse cx="440" cy="490" rx="140" ry="26" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+    <text x="440" y="495" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#115e59">View Medical Reports &amp; Pay Bills</text>
+
+    <!-- Include target -->
+    <ellipse cx="440" cy="575" rx="135" ry="24" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+    <text x="440" y="580" text-anchor="middle" font-family="Arial, sans-serif" font-size="11.5" font-weight="700" fill="#92400e">Validate Slot &amp; JWT Auth (&lt;&lt;include&gt;&gt;)</text>
+
+    <!-- Doctor Use Cases -->
+    <ellipse cx="765" cy="215" rx="145" ry="26" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="765" y="220" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#0c4a6e">Manage Working Days &amp; Time Slots</text>
+
+    <ellipse cx="765" cy="290" rx="145" ry="26" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="765" y="295" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#0c4a6e">Confirm / Complete Appointments</text>
+
+    <ellipse cx="765" cy="365" rx="145" ry="26" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="765" y="370" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#0c4a6e">Issue &amp; Print Rx / Consultation Notes</text>
+
+    <!-- Admin Use Cases -->
+    <ellipse cx="765" cy="490" rx="145" ry="26" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.8"/>
+    <text x="765" y="495" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Manage Doctors, Patients &amp; Staff</text>
+
+    <ellipse cx="765" cy="565" rx="145" ry="26" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.8"/>
+    <text x="765" y="570" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Manage Departments &amp; Billing</text>
+
+    <ellipse cx="765" cy="640" rx="145" ry="26" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+    <text x="765" y="645" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#1e3a8a">View Charts, Export CSV &amp; SEPM Blueprint</text>
+  </g>
+
+  <!-- Actor Associations -->
+  <!-- Public -->
+  <line x1="145" y1="210" x2="300" y2="175" stroke="#0369a1" stroke-width="1.8"/>
+  <line x1="145" y1="225" x2="300" y2="245" stroke="#0369a1" stroke-width="1.8"/>
+
+  <!-- Patient -->
+  <line x1="145" y1="470" x2="300" y2="340" stroke="#0f766e" stroke-width="1.8"/>
+  <line x1="145" y1="485" x2="300" y2="415" stroke="#0f766e" stroke-width="1.8"/>
+  <line x1="145" y1="500" x2="300" y2="490" stroke="#0f766e" stroke-width="1.8"/>
+
+  <!-- <<include>> dashed lines -->
+  <line x1="580" y1="340" x2="580" y2="575" stroke="#d97706" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <line x1="580" y1="575" x2="575" y2="575" stroke="#d97706" stroke-width="1.5"/>
+
+  <!-- Doctor -->
+  <line x1="1055" y1="270" x2="910" y2="215" stroke="#0284c7" stroke-width="1.8"/>
+  <line x1="1055" y1="285" x2="910" y2="290" stroke="#0284c7" stroke-width="1.8"/>
+  <line x1="1055" y1="305" x2="910" y2="365" stroke="#0284c7" stroke-width="1.8"/>
+
+  <!-- Admin -->
+  <line x1="1055" y1="545" x2="910" y2="490" stroke="#1e293b" stroke-width="1.8"/>
+  <line x1="1055" y1="565" x2="910" y2="565" stroke="#1e293b" stroke-width="1.8"/>
+  <line x1="1055" y1="585" x2="910" y2="640" stroke="#1e293b" stroke-width="1.8"/>
+</svg>

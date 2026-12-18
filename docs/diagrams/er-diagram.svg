@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 760" width="1240" height="760">
+  <defs>
+    <linearGradient id="erBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f0fdfa"/>
+    </linearGradient>
+    <filter id="erShadow" x="-10%" y="-10%" width="125%" height="130%">
+      <feDropShadow dx="3" dy="6" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.13"/>
+    </filter>
+    <marker id="erArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <rect width="1240" height="760" fill="url(#erBg)"/>
+  <text x="620" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" font-weight="800" fill="#0f172a">
+    MediCare — Entity-Relationship (ER) Diagram (8 Relational Tables)
+  </text>
+  <text x="620" y="66" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#475569">
+    Neon PostgreSQL Schema • Foreign Keys, Check Constraints &amp; Partial Unique Active Slot Index
+  </text>
+
+  <!-- Relationship Connectors -->
+  <!-- users -> doctors (1:1) -->
+  <line x1="270" y1="175" x2="410" y2="175" stroke="#0f766e" stroke-width="2.5" marker-end="url(#erArrow)"/>
+  <rect x="315" y="156" width="46" height="20" rx="6" fill="#ccfbf1"/>
+  <text x="338" y="170" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#0f766e">1 : 1</text>
+
+  <!-- departments -> doctors (1:N) -->
+  <line x1="870" y1="175" x2="710" y2="175" stroke="#0369a1" stroke-width="2.5" marker-end="url(#erArrow)"/>
+  <rect x="765" y="156" width="52" height="20" rx="6" fill="#e0f2fe"/>
+  <text x="791" y="170" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#0369a1">1 : N</text>
+
+  <!-- departments -> staff (1:N) -->
+  <line x1="1020" y1="255" x2="1020" y2="338" stroke="#0369a1" stroke-width="2.5" marker-end="url(#erArrow)"/>
+  <rect x="1030" y="285" width="44" height="20" rx="6" fill="#e0f2fe"/>
+  <text x="1052" y="299" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#0369a1">1 : N</text>
+
+  <!-- users -> appointments (1:N) -->
+  <line x1="150" y1="295" x2="150" y2="415" stroke="#0f766e" stroke-width="2.5"/>
+  <line x1="150" y1="415" x2="410" y2="415" stroke="#0f766e" stroke-width="2.5" marker-end="url(#erArrow)"/>
+  <rect x="235" y="396" width="96" height="20" rx="6" fill="#ccfbf1"/>
+  <text x="283" y="410" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#0f766e">1 : N (patient)</text>
+
+  <!-- doctors -> appointments (1:N) -->
+  <line x1="560" y1="280" x2="560" y2="338" stroke="#0369a1" stroke-width="2.5" marker-end="url(#erArrow)"/>
+  <rect x="570" y="298" width="46" height="20" rx="6" fill="#e0f2fe"/>
+  <text x="593" y="312" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#0369a1">1 : N</text>
+
+  <!-- appointments -> bills (1:1) -->
+  <line x1="710" y1="455" x2="790" y2="455" stroke="#059669" stroke-width="2.5"/>
+  <line x1="790" y1="455" x2="790" y2="625" stroke="#059669" stroke-width="2.5"/>
+  <line x1="790" y1="625" x2="870" y2="625" stroke="#059669" stroke-width="2.5" marker-end="url(#erArrow)"/>
+  <rect x="767" y="530" width="46" height="20" rx="6" fill="#d1fae5"/>
+  <text x="790" y="544" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#065f46">1 : 1</text>
+
+  <!-- appointments -> prescriptions (1:N) -->
+  <line x1="560" y1="510" x2="560" y2="560" stroke="#0f766e" stroke-width="2.5" marker-end="url(#erArrow)"/>
+  <rect x="570" y="524" width="46" height="20" rx="6" fill="#ccfbf1"/>
+  <text x="593" y="538" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#0f766e">1 : N</text>
+
+  <!-- users -> medical_records (1:N) -->
+  <line x1="150" y1="415" x2="150" y2="560" stroke="#0369a1" stroke-width="2.5" marker-end="url(#erArrow)"/>
+  <rect x="160" y="510" width="46" height="20" rx="6" fill="#e0f2fe"/>
+  <text x="183" y="524" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#0369a1">1 : N</text>
+
+  <!-- Entity Cards -->
+  <!-- 1. users -->
+  <g filter="url(#erShadow)">
+    <rect x="40" y="95" width="230" height="200" rx="12" fill="#ffffff" stroke="#0c4a6e" stroke-width="2"/>
+    <rect x="40" y="95" width="230" height="34" rx="12" fill="#0c4a6e"/>
+    <rect x="40" y="115" width="230" height="14" fill="#0c4a6e"/>
+    <text x="56" y="117" font-family="monospace" font-size="14" font-weight="800" fill="#ffffff">users</text>
+    <text x="56" y="150" font-family="monospace" font-size="11.5" fill="#0f766e" font-weight="700">PK  id : INTEGER</text>
+    <text x="56" y="170" font-family="monospace" font-size="11.5" fill="#334155">    name : VARCHAR(120)</text>
+    <text x="56" y="190" font-family="monospace" font-size="11.5" fill="#334155">UQ  email : VARCHAR(255)</text>
+    <text x="56" y="210" font-family="monospace" font-size="11.5" fill="#334155">    hashed_password : TEXT</text>
+    <text x="56" y="230" font-family="monospace" font-size="11.5" fill="#334155">    phone : VARCHAR(30)</text>
+    <text x="56" y="250" font-family="monospace" font-size="11.5" fill="#334155">CK  role (patient|doctor|admin)</text>
+    <text x="56" y="270" font-family="monospace" font-size="11.5" fill="#64748b">    created_at : TIMESTAMPTZ</text>
+  </g>
+
+  <!-- 2. doctors -->
+  <g filter="url(#erShadow)">
+    <rect x="410" y="95" width="300" height="185" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <rect x="410" y="95" width="300" height="34" rx="12" fill="#0f766e"/>
+    <rect x="410" y="115" width="300" height="14" fill="#0f766e"/>
+    <text x="426" y="117" font-family="monospace" font-size="14" font-weight="800" fill="#ffffff">doctors</text>
+    <text x="426" y="150" font-family="monospace" font-size="11.5" fill="#0f766e" font-weight="700">PK  id : INTEGER</text>
+    <text x="426" y="170" font-family="monospace" font-size="11.5" fill="#0369a1" font-weight="700">FK  user_id -&gt; users.id (UQ)</text>
+    <text x="426" y="190" font-family="monospace" font-size="11.5" fill="#0369a1" font-weight="700">FK  department_id -&gt; departments.id</text>
+    <text x="426" y="210" font-family="monospace" font-size="11.5" fill="#334155">    specialization, qualification</text>
+    <text x="426" y="230" font-family="monospace" font-size="11.5" fill="#334155">CK  consultation_fee &gt;= 0</text>
+    <text x="426" y="250" font-family="monospace" font-size="11.5" fill="#334155">    availability : JSON (days, slots)</text>
+  </g>
+
+  <!-- 3. departments -->
+  <g filter="url(#erShadow)">
+    <rect x="870" y="95" width="310" height="160" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+    <rect x="870" y="95" width="310" height="34" rx="12" fill="#0284c7"/>
+    <rect x="870" y="115" width="310" height="14" fill="#0284c7"/>
+    <text x="886" y="117" font-family="monospace" font-size="14" font-weight="800" fill="#ffffff">departments</text>
+    <text x="886" y="150" font-family="monospace" font-size="11.5" fill="#0f766e" font-weight="700">PK  id : INTEGER</text>
+    <text x="886" y="172" font-family="monospace" font-size="11.5" fill="#334155">UQ  name : VARCHAR(120)</text>
+    <text x="886" y="194" font-family="monospace" font-size="11.5" fill="#334155">    description : TEXT</text>
+  </g>
+
+  <!-- 4. staff -->
+  <g filter="url(#erShadow)">
+    <rect x="870" y="340" width="310" height="150" rx="12" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+    <rect x="870" y="340" width="310" height="34" rx="12" fill="#1e293b"/>
+    <rect x="870" y="360" width="310" height="14" fill="#1e293b"/>
+    <text x="886" y="362" font-family="monospace" font-size="14" font-weight="800" fill="#ffffff">staff</text>
+    <text x="886" y="394" font-family="monospace" font-size="11.5" fill="#0f766e" font-weight="700">PK  id : INTEGER</text>
+    <text x="886" y="414" font-family="monospace" font-size="11.5" fill="#334155">    name, UQ email</text>
+    <text x="886" y="434" font-family="monospace" font-size="11.5" fill="#334155">    designation : VARCHAR(120)</text>
+    <text x="886" y="454" font-family="monospace" font-size="11.5" fill="#0369a1" font-weight="700">FK  department_id -&gt; departments.id</text>
+  </g>
+
+  <!-- 5. appointments -->
+  <g filter="url(#erShadow)">
+    <rect x="410" y="340" width="300" height="170" rx="12" fill="#ffffff" stroke="#0c4a6e" stroke-width="2"/>
+    <rect x="410" y="340" width="300" height="34" rx="12" fill="#0c4a6e"/>
+    <rect x="410" y="360" width="300" height="14" fill="#0c4a6e"/>
+    <text x="426" y="362" font-family="monospace" font-size="14" font-weight="800" fill="#ffffff">appointments</text>
+    <text x="426" y="394" font-family="monospace" font-size="11.5" fill="#0f766e" font-weight="700">PK  id : INTEGER</text>
+    <text x="426" y="414" font-family="monospace" font-size="11.5" fill="#0369a1" font-weight="700">FK  patient_id -&gt; users.id</text>
+    <text x="426" y="434" font-family="monospace" font-size="11.5" fill="#0369a1" font-weight="700">FK  doctor_id -&gt; doctors.id</text>
+    <text x="426" y="454" font-family="monospace" font-size="11.5" fill="#334155">    appointment_date, time_slot, reason</text>
+    <text x="426" y="474" font-family="monospace" font-size="11.5" fill="#334155">CK  status (Pending|Confirmed|Done|Canc)</text>
+    <text x="426" y="494" font-family="monospace" font-size="10.5" fill="#b45309" font-weight="700">IX  UNIQUE(doc, date, slot) != Cancelled</text>
+  </g>
+
+  <!-- 6. bills -->
+  <g filter="url(#erShadow)">
+    <rect x="870" y="545" width="310" height="165" rx="12" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+    <rect x="870" y="545" width="310" height="34" rx="12" fill="#059669"/>
+    <rect x="870" y="565" width="310" height="14" fill="#059669"/>
+    <text x="886" y="567" font-family="monospace" font-size="14" font-weight="800" fill="#ffffff">bills</text>
+    <text x="886" y="598" font-family="monospace" font-size="11.5" fill="#0f766e" font-weight="700">PK  id : INTEGER</text>
+    <text x="886" y="618" font-family="monospace" font-size="11.5" fill="#0369a1" font-weight="700">FK  patient_id -&gt; users.id</text>
+    <text x="886" y="638" font-family="monospace" font-size="11.5" fill="#0369a1" font-weight="700">FK  appointment_id (UQ)</text>
+    <text x="886" y="658" font-family="monospace" font-size="11.5" fill="#334155">CK  amount &gt;= 0, payment_status</text>
+    <text x="886" y="678" font-family="monospace" font-size="11.5" fill="#334155">    payment_method, created_at</text>
+  </g>
+
+  <!-- 7. prescriptions -->
+  <g filter="url(#erShadow)">
+    <rect x="410" y="562" width="300" height="150" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <rect x="410" y="562" width="300" height="34" rx="12" fill="#0f766e"/>
+    <rect x="410" y="582" width="300" height="14" fill="#0f766e"/>
+    <text x="426" y="584" font-family="monospace" font-size="14" font-weight="800" fill="#ffffff">prescriptions</text>
+    <text x="426" y="616" font-family="monospace" font-size="11.5" fill="#0f766e" font-weight="700">PK  id : INTEGER</text>
+    <text x="426" y="636" font-family="monospace" font-size="11.5" fill="#0369a1" font-weight="700">FK  appointment_id, doctor_id, patient_id</text>
+    <text x="426" y="656" font-family="monospace" font-size="11.5" fill="#334155">    diagnosis, instructions</text>
+    <text x="426" y="676" font-family="monospace" font-size="11.5" fill="#334155">    medicines : JSON Array</text>
+  </g>
+
+  <!-- 8. medical_records -->
+  <g filter="url(#erShadow)">
+    <rect x="40" y="562" width="290" height="150" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+    <rect x="40" y="562" width="290" height="34" rx="12" fill="#0284c7"/>
+    <rect x="40" y="582" width="290" height="14" fill="#0284c7"/>
+    <text x="56" y="584" font-family="monospace" font-size="14" font-weight="800" fill="#ffffff">medical_records</text>
+    <text x="56" y="616" font-family="monospace" font-size="11.5" fill="#0f766e" font-weight="700">PK  id : INTEGER</text>
+    <text x="56" y="636" font-family="monospace" font-size="11.5" fill="#0369a1" font-weight="700">FK  patient_id -&gt; users.id</text>
+    <text x="56" y="656" font-family="monospace" font-size="11.5" fill="#0369a1" font-weight="700">FK  doctor_id -&gt; doctors.id</text>
+    <text x="56" y="676" font-family="monospace" font-size="11.5" fill="#334155">    record_title, record_description</text>
+  </g>
+</svg>

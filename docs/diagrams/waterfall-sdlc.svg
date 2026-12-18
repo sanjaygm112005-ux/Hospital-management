@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720">
+  <defs>
+    <linearGradient id="wfBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+    <filter id="wfShadow" x="-10%" y="-10%" width="125%" height="130%">
+      <feDropShadow dx="4" dy="6" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.14"/>
+    </filter>
+    <marker id="wfArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="720" fill="url(#wfBg)"/>
+  <text x="600" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" font-weight="800" fill="#0f172a">
+    MediCare — Waterfall SDLC Model (6 Sequential Phases)
+  </text>
+  <text x="600" y="66" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#475569">
+    Linear Phase-Gate Methodology for Healthcare Integrity, Privacy &amp; Relational Schema Stability
+  </text>
+
+  <!-- 6 Cascading Waterfall Steps -->
+  <g filter="url(#wfShadow)">
+    <!-- Step 1 -->
+    <rect x="60" y="96" width="320" height="74" rx="12" fill="#0c4a6e"/>
+    <text x="80" y="124" font-family="Arial, sans-serif" font-size="14" font-weight="800" fill="#5eead4">1. Requirement Analysis</text>
+    <text x="80" y="146" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">Patient, Doctor, Admin roles, RBAC &amp; slot rules</text>
+
+    <!-- Step 2 -->
+    <rect x="200" y="196" width="320" height="74" rx="12" fill="#0369a1"/>
+    <text x="220" y="224" font-family="Arial, sans-serif" font-size="14" font-weight="800" fill="#ffffff">2. System &amp; DB Design</text>
+    <text x="220" y="246" font-family="Arial, sans-serif" font-size="11.5" fill="#e0f2fe">8-Table ER Schema, OpenAPI &amp; JWT/bcrypt</text>
+
+    <!-- Step 3 -->
+    <rect x="340" y="296" width="320" height="74" rx="12" fill="#0284c7"/>
+    <text x="360" y="324" font-family="Arial, sans-serif" font-size="14" font-weight="800" fill="#ffffff">3. Implementation</text>
+    <text x="360" y="346" font-family="Arial, sans-serif" font-size="11.5" fill="#e0f2fe">FastAPI REST Backend + React TypeScript SPA</text>
+
+    <!-- Step 4 -->
+    <rect x="480" y="396" width="320" height="74" rx="12" fill="#0f766e"/>
+    <text x="500" y="424" font-family="Arial, sans-serif" font-size="14" font-weight="800" fill="#ffffff">4. Verification &amp; Testing</text>
+    <text x="500" y="446" font-family="Arial, sans-serif" font-size="11.5" fill="#ccfbf1">6 Pytest Suites + TypeScript &amp; Vite Build</text>
+
+    <!-- Step 5 -->
+    <rect x="620" y="496" width="320" height="74" rx="12" fill="#0d9488"/>
+    <text x="640" y="524" font-family="Arial, sans-serif" font-size="14" font-weight="800" fill="#ffffff">5. Cloud Deployment</text>
+    <text x="640" y="546" font-family="Arial, sans-serif" font-size="11.5" fill="#ccfbf1">Neon PostgreSQL 18.7 (SSL) + Env Config</text>
+
+    <!-- Step 6 -->
+    <rect x="760" y="596" width="340" height="74" rx="12" fill="#0f172a"/>
+    <text x="780" y="624" font-family="Arial, sans-serif" font-size="14" font-weight="800" fill="#5eead4">6. Maintenance &amp; Evolution</text>
+    <text x="780" y="646" font-family="Arial, sans-serif" font-size="11.5" fill="#e2e8f0">Modular services, new units &amp; CSV reports</text>
+  </g>
+
+  <!-- Waterfall Arrows -->
+  <path d="M 220 170 L 220 183 L 310 183 L 310 194" fill="none" stroke="#0f766e" stroke-width="2.5" marker-end="url(#wfArrow)"/>
+  <path d="M 360 270 L 360 283 L 450 283 L 450 294" fill="none" stroke="#0f766e" stroke-width="2.5" marker-end="url(#wfArrow)"/>
+  <path d="M 500 370 L 500 383 L 590 383 L 590 394" fill="none" stroke="#0f766e" stroke-width="2.5" marker-end="url(#wfArrow)"/>
+  <path d="M 640 470 L 640 483 L 730 483 L 730 494" fill="none" stroke="#0f766e" stroke-width="2.5" marker-end="url(#wfArrow)"/>
+  <path d="M 780 570 L 780 583 L 870 583 L 870 594" fill="none" stroke="#0f766e" stroke-width="2.5" marker-end="url(#wfArrow)"/>
+</svg>

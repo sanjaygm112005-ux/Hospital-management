@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 840" width="1200" height="840">
+  <defs>
+    <linearGradient id="fcBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+    <filter id="fcShadow" x="-10%" y="-10%" width="125%" height="130%">
+      <feDropShadow dx="4" dy="6" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.14"/>
+    </filter>
+    <marker id="fcArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+    <marker id="fcArrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="840" fill="url(#fcBg)"/>
+  <text x="600" y="44" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" font-weight="800" fill="#0f172a">
+    MediCare — End-to-End System Flowchart (3D Styled)
+  </text>
+  <text x="600" y="68" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#475569">
+    Authentication, Role Routing, Double-Booking Prevention, Clinical Workflow &amp; Reporting
+  </text>
+
+  <!-- Start -->
+  <g filter="url(#fcShadow)">
+    <rect x="460" y="92" width="280" height="48" rx="24" fill="#0f172a"/>
+    <text x="600" y="121" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">START: Open MediCare Portal</text>
+  </g>
+  <line x1="600" y1="140" x2="600" y2="174" stroke="#0f766e" stroke-width="2.5" marker-end="url(#fcArrow)"/>
+
+  <!-- Auth Diamond -->
+  <g filter="url(#fcShadow)">
+    <polygon points="600,176 740,220 600,264 460,220" fill="#0284c7" stroke="#0369a1" stroke-width="2"/>
+    <text x="600" y="216" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">Register / Login</text>
+    <text x="600" y="233" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#e0f2fe">Strong Password + JWT</text>
+  </g>
+
+  <!-- Invalid Password Loop -->
+  <line x1="740" y1="220" x2="880" y2="220" stroke="#e11d48" stroke-width="2" marker-end="url(#fcArrowRed)"/>
+  <text x="810" y="212" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#e11d48">Weak / Invalid</text>
+  <g filter="url(#fcShadow)">
+    <rect x="884" y="192" width="240" height="56" rx="10" fill="#fff1f2" stroke="#fda4af" stroke-width="2"/>
+    <text x="1004" y="216" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#be123c">Reject (422 / 401)</text>
+    <text x="1004" y="234" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#881337">8+ chars, Upper, Lower, Num, Special</text>
+  </g>
+
+  <line x1="600" y1="264" x2="600" y2="306" stroke="#0f766e" stroke-width="2.5" marker-end="url(#fcArrow)"/>
+  <text x="625" y="290" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#0f766e">Valid JWT</text>
+
+  <!-- Role Router Box -->
+  <g filter="url(#fcShadow)">
+    <rect x="440" y="308" width="320" height="46" rx="10" fill="#0f766e"/>
+    <text x="600" y="336" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">RBAC Role Router (patient | doctor | admin)</text>
+  </g>
+
+  <!-- 3 Branches -->
+  <line x1="480" y1="354" x2="210" y2="405" stroke="#0f766e" stroke-width="2.5" marker-end="url(#fcArrow)"/>
+  <line x1="600" y1="354" x2="600" y2="405" stroke="#0f766e" stroke-width="2.5" marker-end="url(#fcArrow)"/>
+  <line x1="720" y1="354" x2="990" y2="405" stroke="#0f766e" stroke-width="2.5" marker-end="url(#fcArrow)"/>
+
+  <!-- PATIENT LANE -->
+  <g filter="url(#fcShadow)">
+    <rect x="65" y="408" width="290" height="68" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+    <text x="210" y="432" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="800" fill="#0369a1">PATIENT FLOW</text>
+    <text x="210" y="452" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#334155">Pick Department, Doctor, Date &amp; Slot</text>
+    <text x="210" y="467" text-anchor="middle" font-family="Arial, sans-serif" font-size="10.5" fill="#64748b">Live /availability check</text>
+  </g>
+  <line x1="210" y1="476" x2="210" y2="508" stroke="#0f766e" stroke-width="2.5" marker-end="url(#fcArrow)"/>
+
+  <g filter="url(#fcShadow)">
+    <polygon points="210,510 345,552 210,594 75,552" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+    <text x="210" y="548" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#92400e">Slot Free in DB?</text>
+    <text x="210" y="564" text-anchor="middle" font-family="Arial, sans-serif" font-size="10.5" fill="#b45309">(Unique Index Check)</text>
+  </g>
+  <!-- No (409 Conflict) loop back to Pick Slot -->
+  <line x1="75" y1="552" x2="32" y2="552" stroke="#e11d48" stroke-width="2"/>
+  <line x1="32" y1="552" x2="32" y2="442" stroke="#e11d48" stroke-width="2"/>
+  <line x1="32" y1="442" x2="62" y2="442" stroke="#e11d48" stroke-width="2" marker-end="url(#fcArrowRed)"/>
+  <text x="20" y="500" font-family="Arial, sans-serif" font-size="10.5" font-weight="700" fill="#e11d48" transform="rotate(-90 20 500)" text-anchor="middle">No (409 Conflict)</text>
+  <line x1="210" y1="594" x2="210" y2="628" stroke="#0f766e" stroke-width="2.5" marker-end="url(#fcArrow)"/>
+  <text x="225" y="616" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#0f766e">Yes</text>
+
+  <g filter="url(#fcShadow)">
+    <rect x="65" y="630" width="290" height="84" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+    <text x="210" y="654" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#065f46">Save Appointment + Auto-Create Bill</text>
+    <text x="210" y="674" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#334155">Print Visit Slip • Reschedule • Cancel</text>
+    <text x="210" y="692" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#334155">Pay Bill • Print Rx &amp; Official Receipt</text>
+  </g>
+
+  <!-- DOCTOR LANE -->
+  <g filter="url(#fcShadow)">
+    <rect x="455" y="408" width="290" height="68" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="600" y="432" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="800" fill="#0f766e">DOCTOR FLOW</text>
+    <text x="600" y="452" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#334155">Manage Working Days &amp; Time Slots</text>
+    <text x="600" y="467" text-anchor="middle" font-family="Arial, sans-serif" font-size="10.5" fill="#64748b">View Assigned Queue &amp; Patient Info</text>
+  </g>
+  <line x1="600" y1="476" x2="600" y2="514" stroke="#0f766e" stroke-width="2.5" marker-end="url(#fcArrow)"/>
+
+  <g filter="url(#fcShadow)">
+    <rect x="455" y="516" width="290" height="80" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="600" y="542" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Confirm Visit &amp; Conduct Consultation</text>
+    <text x="600" y="562" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#334155">Issue Multi-Medicine Prescription (Rx)</text>
+    <text x="600" y="580" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#334155">Add Medical Consultation Notes</text>
+  </g>
+  <line x1="600" y1="596" x2="600" y2="628" stroke="#0f766e" stroke-width="2.5" marker-end="url(#fcArrow)"/>
+
+  <g filter="url(#fcShadow)">
+    <rect x="455" y="630" width="290" height="84" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+    <text x="600" y="658" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#115e59">Mark Completed &amp; Print</text>
+    <text x="600" y="678" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#334155">Print Clinical Rx &amp; Consultation Summary</text>
+    <text x="600" y="696" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#334155">Synced Instantly to Patient Portal</text>
+  </g>
+
+  <!-- ADMIN LANE -->
+  <g filter="url(#fcShadow)">
+    <rect x="845" y="408" width="290" height="68" rx="12" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+    <text x="990" y="432" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="800" fill="#1e293b">ADMIN FLOW</text>
+    <text x="990" y="452" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#334155">Manage Doctors, Patients &amp; Staff</text>
+    <text x="990" y="467" text-anchor="middle" font-family="Arial, sans-serif" font-size="10.5" fill="#64748b">Manage Departments &amp; All Appointments</text>
+  </g>
+  <line x1="990" y1="476" x2="990" y2="514" stroke="#0f766e" stroke-width="2.5" marker-end="url(#fcArrow)"/>
+
+  <g filter="url(#fcShadow)">
+    <rect x="845" y="516" width="290" height="80" rx="12" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+    <text x="990" y="542" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Monitor KPIs &amp; Billing Settlement</text>
+    <text x="990" y="562" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#334155">Status Distribution &amp; Revenue Charts</text>
+    <text x="990" y="580" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#334155">Department &amp; Doctor Workload Metrics</text>
+  </g>
+  <line x1="990" y1="596" x2="990" y2="628" stroke="#0f766e" stroke-width="2.5" marker-end="url(#fcArrow)"/>
+
+  <g filter="url(#fcShadow)">
+    <rect x="845" y="630" width="290" height="84" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="990" y="658" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#1e3a8a">Reports &amp; Admin SEPM Blueprint</text>
+    <text x="990" y="678" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#334155">Export Appointments CSV Report</text>
+    <text x="990" y="696" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#334155">Inspect Waterfall SDLC &amp; ER Diagram</text>
+  </g>
+
+  <!-- Converge to End -->
+  <line x1="210" y1="714" x2="540" y2="762" stroke="#0f766e" stroke-width="2.2" marker-end="url(#fcArrow)"/>
+  <line x1="600" y1="714" x2="600" y2="758" stroke="#0f766e" stroke-width="2.2" marker-end="url(#fcArrow)"/>
+  <line x1="990" y1="714" x2="660" y2="762" stroke="#0f766e" stroke-width="2.2" marker-end="url(#fcArrow)"/>
+
+  <g filter="url(#fcShadow)">
+    <rect x="440" y="762" width="320" height="48" rx="24" fill="#0f172a"/>
+    <text x="600" y="791" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#5eead4">END: Persisted in Neon PostgreSQL 18.7</text>
+  </g>
+</svg>
