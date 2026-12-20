@@ -9,6 +9,7 @@ import {
   FileBarChart2,
   GitBranch,
   Plus,
+  Search,
   Stethoscope,
   Trash2,
   UserCog,
@@ -55,6 +56,12 @@ export const AdminDashboard: React.FC = () => {
   const [reports, setReports] = useState<ReportsSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [doctorSearch, setDoctorSearch] = useState('');
+  const [patientSearch, setPatientSearch] = useState('');
+  const [apptSearch, setApptSearch] = useState('');
+  const [apptStatusFilter, setApptStatusFilter] = useState('All');
+  const [billSearch, setBillSearch] = useState('');
+  const [billStatusFilter, setBillStatusFilter] = useState('All');
 
   // Add Doctor Modal
   const [docModal, setDocModal] = useState(false);
@@ -251,6 +258,49 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
+  const filteredDoctors = doctors.filter((d) => {
+    const q = doctorSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      d.name.toLowerCase().includes(q) ||
+      (d.department_name || '').toLowerCase().includes(q) ||
+      d.specialization.toLowerCase().includes(q)
+    );
+  });
+
+  const filteredPatients = patients.filter((p) => {
+    const q = patientSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      p.name.toLowerCase().includes(q) ||
+      p.email.toLowerCase().includes(q) ||
+      (p.phone || '').toLowerCase().includes(q) ||
+      `#${p.id}`.includes(q)
+    );
+  });
+
+  const filteredAppointments = appointments.filter((a) => {
+    const matchesStatus = apptStatusFilter === 'All' || a.status === apptStatusFilter;
+    const q = apptSearch.trim().toLowerCase();
+    const matchesQuery =
+      !q ||
+      a.patient_name.toLowerCase().includes(q) ||
+      a.doctor_name.toLowerCase().includes(q) ||
+      `#${a.id}`.includes(q);
+    return matchesStatus && matchesQuery;
+  });
+
+  const filteredBills = bills.filter((b) => {
+    const matchesStatus = billStatusFilter === 'All' || b.payment_status === billStatusFilter;
+    const q = billSearch.trim().toLowerCase();
+    const matchesQuery =
+      !q ||
+      b.patient_name.toLowerCase().includes(q) ||
+      (b.doctor_name || '').toLowerCase().includes(q) ||
+      `#${b.id}`.includes(q);
+    return matchesStatus && matchesQuery;
+  });
+
   return (
     <DashboardLayout title="Admin Command Center" roleLabel="Administrator" navItems={NAV_ITEMS}>
       {feedback && (
@@ -378,7 +428,9 @@ export const AdminDashboard: React.FC = () => {
             element={
               <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-bold text-slate-900">Doctor Management</h2>
+                  <h2 className="text-xl font-bold text-slate-900">
+                    Doctor Management ({filteredDoctors.length})
+                  </h2>
                   <button
                     type="button"
                     onClick={() => setDocModal(true)}
@@ -386,6 +438,16 @@ export const AdminDashboard: React.FC = () => {
                   >
                     <Plus className="w-4 h-4" /> Add Doctor
                   </button>
+                </div>
+                <div className="relative max-w-md">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                  <input
+                    type="text"
+                    value={doctorSearch}
+                    onChange={(e) => setDoctorSearch(e.target.value)}
+                    placeholder="Filter doctors by name, department, or specialty..."
+                    className="w-full rounded-xl border border-slate-300 pl-10 pr-4 py-2 text-sm"
+                  />
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm text-left">
@@ -399,7 +461,7 @@ export const AdminDashboard: React.FC = () => {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {doctors.map((d) => (
+                      {filteredDoctors.map((d) => (
                         <tr key={d.id}>
                           <td className="py-3 pr-4 font-semibold text-slate-900">{d.name}</td>
                           <td className="py-3 pr-4 text-slate-600">{d.department_name || '-'}</td>
@@ -429,7 +491,19 @@ export const AdminDashboard: React.FC = () => {
             path="patients"
             element={
               <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-                <h2 className="text-xl font-bold text-slate-900">Patient Management</h2>
+                <h2 className="text-xl font-bold text-slate-900">
+                  Patient Management ({filteredPatients.length})
+                </h2>
+                <div className="relative max-w-md">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                  <input
+                    type="text"
+                    value={patientSearch}
+                    onChange={(e) => setPatientSearch(e.target.value)}
+                    placeholder="Search patients by name, email, phone, or #ID..."
+                    className="w-full rounded-xl border border-slate-300 pl-10 pr-4 py-2 text-sm"
+                  />
+                </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm text-left">
                     <thead className="text-xs text-slate-500 uppercase border-b border-slate-200">
@@ -442,7 +516,7 @@ export const AdminDashboard: React.FC = () => {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {patients.map((p) => (
+                      {filteredPatients.map((p) => (
                         <tr key={p.id}>
                           <td className="py-3 pr-4 text-slate-500">#{p.id}</td>
                           <td className="py-3 pr-4 font-semibold text-slate-900">{p.name}</td>
@@ -516,7 +590,37 @@ export const AdminDashboard: React.FC = () => {
             path="appointments"
             element={
               <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-                <h2 className="text-xl font-bold text-slate-900">Appointment Management</h2>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <h2 className="text-xl font-bold text-slate-900">
+                    Appointment Management ({filteredAppointments.length})
+                  </h2>
+                  <div className="flex flex-wrap gap-1.5">
+                    {['All', 'Pending', 'Confirmed', 'Completed', 'Cancelled'].map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => setApptStatusFilter(st)}
+                        className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
+                          apptStatusFilter === st
+                            ? 'bg-teal-600 text-white border-teal-600'
+                            : 'bg-white text-slate-600 border-slate-200 hover:border-teal-400'
+                        }`}
+                      >
+                        {st}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="relative max-w-md">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                  <input
+                    type="text"
+                    value={apptSearch}
+                    onChange={(e) => setApptSearch(e.target.value)}
+                    placeholder="Search by patient, doctor, or #ID..."
+                    className="w-full rounded-xl border border-slate-300 pl-10 pr-4 py-2 text-sm"
+                  />
+                </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm text-left">
                     <thead className="text-xs text-slate-500 uppercase border-b border-slate-200">
@@ -530,7 +634,7 @@ export const AdminDashboard: React.FC = () => {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {appointments.map((a) => (
+                      {filteredAppointments.map((a) => (
                         <tr key={a.id}>
                           <td className="py-3 pr-3 text-slate-500">#{a.id}</td>
                           <td className="py-3 pr-3 font-medium text-slate-900">{a.patient_name}</td>
@@ -618,7 +722,37 @@ export const AdminDashboard: React.FC = () => {
             path="billing"
             element={
               <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-                <h2 className="text-xl font-bold text-slate-900">Billing Management</h2>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <h2 className="text-xl font-bold text-slate-900">
+                    Billing Management ({filteredBills.length})
+                  </h2>
+                  <div className="flex flex-wrap gap-1.5">
+                    {['All', 'Pending', 'Paid', 'Refunded'].map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => setBillStatusFilter(st)}
+                        className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
+                          billStatusFilter === st
+                            ? 'bg-teal-600 text-white border-teal-600'
+                            : 'bg-white text-slate-600 border-slate-200 hover:border-teal-400'
+                        }`}
+                      >
+                        {st}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="relative max-w-md">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                  <input
+                    type="text"
+                    value={billSearch}
+                    onChange={(e) => setBillSearch(e.target.value)}
+                    placeholder="Search invoices by patient, doctor, or #ID..."
+                    className="w-full rounded-xl border border-slate-300 pl-10 pr-4 py-2 text-sm"
+                  />
+                </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm text-left">
                     <thead className="text-xs text-slate-500 uppercase border-b border-slate-200">
@@ -632,7 +766,7 @@ export const AdminDashboard: React.FC = () => {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {bills.map((b) => (
+                      {filteredBills.map((b) => (
                         <tr key={b.id}>
                           <td className="py-3 pr-4 font-semibold">#{b.id}</td>
                           <td className="py-3 pr-4 text-slate-900">{b.patient_name}</td>

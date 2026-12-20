@@ -33,6 +33,7 @@ import {
   evaluatePassword,
 } from '../../components/common/PasswordStrength';
 import { StatusBadge } from '../../components/common/StatusBadge';
+import { VisitQrPass } from '../../components/common/VisitQrPass';
 import { DashboardLayout, type SidebarNavItem } from '../../components/layout/DashboardLayout';
 
 const NAV_ITEMS: SidebarNavItem[] = [
@@ -954,28 +955,34 @@ export const PatientDashboard: React.FC = () => {
               </div>
               <StatusBadge status={slipAppt.status} />
             </div>
-            <div className="grid grid-cols-2 gap-3 text-xs p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <div>
-                <span className="text-slate-500 block">Patient</span>
-                <strong className="text-slate-900">{slipAppt.patient_name}</strong>
+            <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-stretch p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="grid grid-cols-2 gap-3 text-xs flex-1 w-full">
+                <div>
+                  <span className="text-slate-500 block">Patient</span>
+                  <strong className="text-slate-900">{slipAppt.patient_name}</strong>
+                </div>
+                <div>
+                  <span className="text-slate-500 block">Doctor</span>
+                  <strong className="text-slate-900">{slipAppt.doctor_name}</strong>
+                </div>
+                <div>
+                  <span className="text-slate-500 block">Department</span>
+                  <strong className="text-slate-900">{slipAppt.department_name || 'General'}</strong>
+                </div>
+                <div>
+                  <span className="text-slate-500 block">Scheduled Date & Slot</span>
+                  <strong className="text-teal-700">
+                    {slipAppt.appointment_date} • {slipAppt.time_slot}
+                  </strong>
+                </div>
+                <div className="col-span-2">
+                  <span className="text-slate-500 block">Visit Reason</span>
+                  <span className="text-slate-800">{slipAppt.reason}</span>
+                </div>
               </div>
-              <div>
-                <span className="text-slate-500 block">Doctor</span>
-                <strong className="text-slate-900">{slipAppt.doctor_name}</strong>
-              </div>
-              <div>
-                <span className="text-slate-500 block">Department</span>
-                <strong className="text-slate-900">{slipAppt.department_name || 'General'}</strong>
-              </div>
-              <div>
-                <span className="text-slate-500 block">Scheduled Date & Slot</span>
-                <strong className="text-teal-700">
-                  {slipAppt.appointment_date} • {slipAppt.time_slot}
-                </strong>
-              </div>
-              <div className="col-span-2">
-                <span className="text-slate-500 block">Visit Reason</span>
-                <span className="text-slate-800">{slipAppt.reason}</span>
+              <div className="flex flex-col items-center justify-center shrink-0">
+                <VisitQrPass code={`MC-VISIT-${String(slipAppt.id).padStart(4, '0')}`} />
+                <span className="text-[10px] text-slate-400 mt-1">Check-In Pass</span>
               </div>
             </div>
             <p className="text-[11px] text-slate-500">

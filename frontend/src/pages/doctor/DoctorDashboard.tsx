@@ -8,6 +8,7 @@ import {
   Pill,
   Plus,
   Printer,
+  Search,
   Trash2,
   Users,
 } from 'lucide-react';
@@ -58,6 +59,9 @@ export const DoctorDashboard: React.FC = () => {
   const [prescriptions, setPrescriptions] = useState<Prescription[]>([]);
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [apptSearch, setApptSearch] = useState('');
+  const [apptStatusFilter, setApptStatusFilter] = useState('All');
+  const [patientSearch, setPatientSearch] = useState('');
 
   // Availability editor state
   const [availDays, setAvailDays] = useState<string[]>([]);
@@ -185,6 +189,28 @@ export const DoctorDashboard: React.FC = () => {
   const todayStr = new Date().toISOString().split('T')[0];
   const todayAppointments = appointments.filter((a) => a.appointment_date === todayStr);
 
+  const filteredAppointments = appointments.filter((a) => {
+    const matchesStatus = apptStatusFilter === 'All' || a.status === apptStatusFilter;
+    const q = apptSearch.trim().toLowerCase();
+    const matchesQuery =
+      !q ||
+      a.patient_name.toLowerCase().includes(q) ||
+      a.patient_email.toLowerCase().includes(q) ||
+      a.reason.toLowerCase().includes(q) ||
+      `#${a.id}`.includes(q);
+    return matchesStatus && matchesQuery;
+  });
+
+  const filteredPatients = patients.filter((p) => {
+    const q = patientSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      p.name.toLowerCase().includes(q) ||
+      p.email.toLowerCase().includes(q) ||
+      (p.phone || '').toLowerCase().includes(q)
+    );
+  });
+
   return (
     <DashboardLayout title="Doctor Workspace" roleLabel="Doctor" navItems={NAV_ITEMS}>
       {feedback && (
@@ -289,9 +315,42 @@ export const DoctorDashboard: React.FC = () => {
             path="appointments"
             element={
               <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-                <h2 className="text-xl font-bold text-slate-900">My Appointments</h2>
-                <div className="space-y-3">
-                  {appointments.map((a) => (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <h2 className="text-xl font-bold text-slate-900">
+                    My Appointments ({filteredAppointments.length})
+                  </h2>
+                  <div className="flex flex-wrap gap-1.5">
+                    {['All', 'Pending', 'Confirmed', 'Completed', 'Cancelled'].map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => setApptStatusFilter(st)}
+                        className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
+                          apptStatusFilter === st
+                            ? 'bg-teal-600 text-white border-teal-600'
+                            : 'bg-white text-slate-600 border-slate-200 hover:border-teal-400'
+                        }`}
+                      >
+                        {st}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="relative">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                  <input
+                    type="text"
+                    value={apptSearch}
+                    onChange={(e) => setApptSearch(e.target.value)}
+                    placeholder="Search appointments by patient name, email, reason, or #ID..."
+                    className="w-full rounded-xl border border-slate-300 pl-10 pr-4 py-2 text-sm"
+                  />
+                </div>
+                {filteredAppointments.length === 0 ? (
+                  <p className="text-sm text-slate-500">No appointments match the current filter.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {filteredAppointments.map((a) => (
                     <div
                       key={a.id}
                       className="p-4 rounded-xl border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4"
@@ -351,7 +410,8 @@ export const DoctorDashboard: React.FC = () => {
                       </div>
                     </div>
                   ))}
-                </div>
+                  </div>
+                )}
               </div>
             }
           />
@@ -379,30 +439,42 @@ export const DoctorDashboard: React.FC = () => {
                 {patients.length === 0 ? (
                   <p className="text-sm text-slate-500">No patients assigned yet.</p>
                 ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-sm text-left">
-                      <thead className="text-xs text-slate-500 uppercase border-b border-slate-200">
-                        <tr>
-                          <th className="py-3 pr-4">Patient Name</th>
-                          <th className="py-3 pr-4">Email</th>
-                          <th className="py-3 pr-4">Phone</th>
-                          <th className="py-3">Visits</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100">
-                        {patients.map((p) => {
-                          const visits = appointments.filter((a) => a.patient_id === p.id).length;
-                          return (
-                            <tr key={p.id}>
-                              <td className="py-3 pr-4 font-semibold text-slate-900">{p.name}</td>
-                              <td className="py-3 pr-4 text-slate-600">{p.email}</td>
-                              <td className="py-3 pr-4 text-slate-600">{p.phone || '-'}</td>
-                              <td className="py-3 font-semibold text-teal-700">{visits}</td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
+                  <div className="space-y-4">
+                    <div className="relative max-w-md">
+                      <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                      <input
+                        type="text"
+                        value={patientSearch}
+                        onChange={(e) => setPatientSearch(e.target.value)}
+                        placeholder="Search assigned patients by name, email, or phone..."
+                        className="w-full rounded-xl border border-slate-300 pl-10 pr-4 py-2 text-sm"
+                      />
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm text-left">
+                        <thead className="text-xs text-slate-500 uppercase border-b border-slate-200">
+                          <tr>
+                            <th className="py-3 pr-4">Patient Name</th>
+                            <th className="py-3 pr-4">Email</th>
+                            <th className="py-3 pr-4">Phone</th>
+                            <th className="py-3">Visits</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {filteredPatients.map((p) => {
+                            const visits = appointments.filter((a) => a.patient_id === p.id).length;
+                            return (
+                              <tr key={p.id}>
+                                <td className="py-3 pr-4 font-semibold text-slate-900">{p.name}</td>
+                                <td className="py-3 pr-4 text-slate-600">{p.email}</td>
+                                <td className="py-3 pr-4 text-slate-600">{p.phone || '-'}</td>
+                                <td className="py-3 font-semibold text-teal-700">{visits}</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 )}
               </div>
