@@ -170,3 +170,22 @@ export interface ReportsSummary {
   billing_totals: Record<string, number>;
   total_appointments: number;
 }
+
+export interface FormularyItem {
+  id: string;
+  name: string;
+  generic_name: string;
+  category: string;
+  dosage_form: string;
+  standard_strength: string;
+  prescription_status: string;
+  storage_note: string;
+  precaution_note: string;
+}
+
+export interface FormularyResponse {
+  educational_demo_only: boolean;
+  disclaimer: string;
+  categories: string[];
+  items: FormularyItem[];
+}

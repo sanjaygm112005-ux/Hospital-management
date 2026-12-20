@@ -315,3 +315,24 @@ class StaffOut(BaseModel):
     designation: str
     department_id: Optional[int] = None
     department_name: Optional[str] = None
+
+
+# ---------- Hospital Pharmacy Formulary Reference ----------
+
+class FormularyItemOut(BaseModel):
+    id: str
+    name: str
+    generic_name: str
+    category: str
+    dosage_form: str
+    standard_strength: str
+    prescription_status: str
+    storage_note: str
+    precaution_note: str
+
+
+class FormularyResponse(BaseModel):
+    educational_demo_only: bool = True
+    disclaimer: str
+    categories: List[str]
+    items: List[FormularyItemOut]

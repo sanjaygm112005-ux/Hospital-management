@@ -329,3 +329,35 @@ def test_admin_management_and_reports(client):
     csv_res = client.get("/api/reports/export/appointments.csv", headers=headers)
     assert csv_res.status_code == 200
     assert "Appointment ID" in csv_res.text
+
+
+def test_pharmacy_formulary_lookup(client):
+    # Requires authentication
+    assert client.get("/api/pharmacy/formulary").status_code == 401
+
+    patient_token = _login(client, "patient1@medicare.demo", "Patient@123")
+    headers = _auth_headers(patient_token)
+
+    all_res = client.get("/api/pharmacy/formulary", headers=headers)
+    assert all_res.status_code == 200, all_res.text
+    payload = all_res.json()
+    assert payload["educational_demo_only"] is True
+    assert "Not Medical Advice" in payload["disclaimer"]
+    assert len(payload["items"]) >= 5
+    assert len(payload["categories"]) >= 3
+
+    # Search filter matches seeded medicine reference
+    search_res = client.get("/api/pharmacy/formulary?search=Omega", headers=headers)
+    assert search_res.status_code == 200
+    matched = search_res.json()["items"]
+    assert len(matched) == 1
+    assert "Omega-3" in matched[0]["name"]
+
+    # Category filter narrows results accurately
+    cat_res = client.get(
+        "/api/pharmacy/formulary?category=Hydration%20%26%20Electrolytes",
+        headers=headers,
+    )
+    assert cat_res.status_code == 200
+    assert len(cat_res.json()["items"]) == 1
+    assert cat_res.json()["items"][0]["id"] == "FORM-002"

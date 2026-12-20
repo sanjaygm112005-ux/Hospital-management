@@ -1,13 +1,18 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, Route, Routes } from 'react-router-dom';
 import {
+  AlertTriangle,
+  BookOpen,
   Calendar,
   CalendarPlus,
   CreditCard,
   FileText,
+  Info,
   LayoutDashboard,
   Pill,
   Printer,
+  Search,
+  ShieldCheck,
   User as UserIcon,
 } from 'lucide-react';
 import { apiClient, getApiErrorMessage } from '../../api/client';
@@ -16,6 +21,7 @@ import type {
   Appointment,
   AvailableSlotsResponse,
   Bill,
+  FormularyResponse,
   MedicalRecord,
   Prescription,
 } from '../../types';
@@ -34,6 +40,7 @@ const NAV_ITEMS: SidebarNavItem[] = [
   { to: '/patient/book', label: 'Book Appointment', icon: <CalendarPlus className="w-4 h-4" /> },
   { to: '/patient/appointments', label: 'My Appointments', icon: <Calendar className="w-4 h-4" /> },
   { to: '/patient/prescriptions', label: 'Prescriptions', icon: <Pill className="w-4 h-4" /> },
+  { to: '/patient/pharmacy', label: 'Medicine Lookup', icon: <BookOpen className="w-4 h-4" /> },
   { to: '/patient/reports', label: 'Medical Reports', icon: <FileText className="w-4 h-4" /> },
   { to: '/patient/billing', label: 'Billing', icon: <CreditCard className="w-4 h-4" /> },
   { to: '/patient/profile', label: 'Profile', icon: <UserIcon className="w-4 h-4" /> },
@@ -45,6 +52,9 @@ export const PatientDashboard: React.FC = () => {
   const [prescriptions, setPrescriptions] = useState<Prescription[]>([]);
   const [records, setRecords] = useState<MedicalRecord[]>([]);
   const [bills, setBills] = useState<Bill[]>([]);
+  const [formulary, setFormulary] = useState<FormularyResponse | null>(null);
+  const [medSearch, setMedSearch] = useState('');
+  const [medFilter, setMedFilter] = useState('All');
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -73,16 +83,18 @@ export const PatientDashboard: React.FC = () => {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [a, p, r, b] = await Promise.all([
+      const [a, p, r, b, f] = await Promise.all([
         apiClient.get<Appointment[]>('/appointments/'),
         apiClient.get<Prescription[]>('/prescriptions/'),
         apiClient.get<MedicalRecord[]>('/medical-records/'),
         apiClient.get<Bill[]>('/billing/'),
+        apiClient.get<FormularyResponse>('/pharmacy/formulary'),
       ]);
       setAppointments(a.data);
       setPrescriptions(p.data);
       setRecords(r.data);
       setBills(b.data);
+      setFormulary(f.data);
     } catch {
       // handled gracefully per section
     } finally {
@@ -206,6 +218,39 @@ export const PatientDashboard: React.FC = () => {
   const pendingBillsTotal = bills
     .filter((b) => b.payment_status === 'Pending')
     .reduce((sum, b) => sum + b.amount, 0);
+
+  const normalizedMedQuery = medSearch.trim().toLowerCase();
+  const prescribedMedicineMatches = prescriptions.flatMap((rx) =>
+    rx.medicines
+      .filter((m) => {
+        if (!normalizedMedQuery) return true;
+        return (
+          m.name.toLowerCase().includes(normalizedMedQuery) ||
+          m.dosage.toLowerCase().includes(normalizedMedQuery) ||
+          rx.doctor_name.toLowerCase().includes(normalizedMedQuery) ||
+          rx.diagnosis.toLowerCase().includes(normalizedMedQuery)
+        );
+      })
+      .map((m, idx) => ({
+        key: `${rx.id}-${idx}-${m.name}`,
+        medicine: m,
+        rx,
+      }))
+  );
+
+  const formularyItems = (formulary?.items || []).filter((item) => {
+    if (medFilter === 'My Prescribed Only') return false;
+    const matchesCategory = medFilter === 'All' || item.category === medFilter;
+    if (!matchesCategory) return false;
+    if (!normalizedMedQuery) return true;
+    return (
+      item.name.toLowerCase().includes(normalizedMedQuery) ||
+      item.generic_name.toLowerCase().includes(normalizedMedQuery) ||
+      item.category.toLowerCase().includes(normalizedMedQuery) ||
+      item.dosage_form.toLowerCase().includes(normalizedMedQuery) ||
+      item.id.toLowerCase().includes(normalizedMedQuery)
+    );
+  });
 
   return (
     <DashboardLayout title="Patient Portal" roleLabel="Patient" navItems={NAV_ITEMS}>
@@ -456,6 +501,224 @@ export const PatientDashboard: React.FC = () => {
                       )}
                     </div>
                   ))
+                )}
+              </div>
+            }
+          />
+
+          <Route
+            path="pharmacy"
+            element={
+              <div className="space-y-6">
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <h2 className="text-xl font-bold text-slate-900">
+                        Safe Hospital Pharmacy &amp; Prescription Lookup
+                      </h2>
+                      <p className="text-xs text-slate-600 mt-1">
+                        Search medicines from your doctor-issued prescriptions alongside our read-only Hospital Formulary Reference.
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+                      <ShieldCheck className="w-3.5 h-3.5" /> Educational Demo Only
+                    </span>
+                  </div>
+
+                  {/* Strict Safety & Medical Disclaimer */}
+                  <div className="p-4 rounded-xl bg-amber-50/90 border border-amber-200 flex items-start gap-3">
+                    <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+                    <div className="text-xs text-amber-950 leading-relaxed space-y-1">
+                      <p className="font-bold">
+                        Educational Demo Only — Not Medical Advice
+                      </p>
+                      <p>
+                        {formulary?.disclaimer ||
+                          'This lookup provides educational formulary details (generic name, category, storage, and precaution notes) and displays medicines prescribed by your doctor. It never recommends tablets for symptoms or replaces a licensed doctor’s consultation.'}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Search & Filter Controls */}
+                  <div className="space-y-3">
+                    <div className="relative">
+                      <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+                      <input
+                        type="text"
+                        value={medSearch}
+                        onChange={(e) => setMedSearch(e.target.value)}
+                        placeholder="Search by medicine name, generic ingredient, dosage form, or prescribing doctor..."
+                        className="w-full rounded-xl border border-slate-300 pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      />
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {['All', 'My Prescribed Only', ...(formulary?.categories || [])].map((cat) => (
+                        <button
+                          key={cat}
+                          type="button"
+                          onClick={() => setMedFilter(cat)}
+                          className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                            medFilter === cat
+                              ? 'bg-teal-600 text-white border-teal-600'
+                              : 'bg-white text-slate-600 border-slate-200 hover:border-teal-400'
+                          }`}
+                        >
+                          {cat}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Section 1: Patient's Own Doctor-Issued Prescriptions */}
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                      <Pill className="w-4 h-4 text-teal-600" />
+                      From Your Doctor-Issued Prescriptions ({prescribedMedicineMatches.length})
+                    </h3>
+                    <Link
+                      to="/patient/prescriptions"
+                      className="text-xs font-semibold text-teal-700 hover:underline"
+                    >
+                      View Full Prescriptions →
+                    </Link>
+                  </div>
+
+                  {prescribedMedicineMatches.length === 0 ? (
+                    <p className="text-sm text-slate-500">
+                      {prescriptions.length === 0
+                        ? 'You have no doctor-issued prescriptions yet.'
+                        : 'No prescribed medicines match your current search.'}
+                    </p>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {prescribedMedicineMatches.map(({ key, medicine, rx }) => (
+                        <div
+                          key={key}
+                          className="p-4 rounded-xl border border-teal-200 bg-teal-50/40 space-y-2"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <h4 className="font-bold text-slate-900 text-sm">{medicine.name}</h4>
+                              <p className="text-xs text-slate-600">
+                                Prescribed by {rx.doctor_name} • Rx #{rx.id}
+                              </p>
+                            </div>
+                            <span className="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[11px] font-semibold shrink-0">
+                              Your Rx
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-3 gap-2 text-xs pt-1">
+                            <div className="bg-white rounded-lg p-2 border border-slate-200">
+                              <span className="text-slate-400 block text-[10px] uppercase">Dosage</span>
+                              <strong className="text-slate-800">{medicine.dosage}</strong>
+                            </div>
+                            <div className="bg-white rounded-lg p-2 border border-slate-200">
+                              <span className="text-slate-400 block text-[10px] uppercase">Frequency</span>
+                              <strong className="text-slate-800">{medicine.frequency}</strong>
+                            </div>
+                            <div className="bg-white rounded-lg p-2 border border-slate-200">
+                              <span className="text-slate-400 block text-[10px] uppercase">Duration</span>
+                              <strong className="text-slate-800">{medicine.duration}</strong>
+                            </div>
+                          </div>
+                          <p className="text-xs text-slate-600">
+                            <strong>Visit Note:</strong> {rx.diagnosis}
+                          </p>
+                          <div className="flex items-center justify-between pt-1">
+                            <span className="text-[11px] text-slate-500">
+                              Issued {new Date(rx.created_at).toLocaleDateString()}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setPrintRx(rx)}
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:underline"
+                            >
+                              <Printer className="w-3.5 h-3.5" /> Open Printable Rx
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Section 2: Hospital Formulary Reference */}
+                {medFilter !== 'My Prescribed Only' && (
+                  <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                        <Info className="w-4 h-4 text-sky-700" />
+                        Hospital Formulary Reference ({formularyItems.length})
+                      </h3>
+                      <span className="text-[11px] text-slate-500">
+                        Reference lookup only — not a recommendation engine
+                      </span>
+                    </div>
+
+                    {formularyItems.length === 0 ? (
+                      <p className="text-sm text-slate-500">
+                        No formulary reference entries matched "{medSearch}".
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {formularyItems.map((item) => (
+                          <div
+                            key={item.id}
+                            className="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2.5"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-800">
+                                    {item.id}
+                                  </span>
+                                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700">
+                                    {item.category}
+                                  </span>
+                                </div>
+                                <h4 className="font-bold text-slate-900 text-sm mt-1.5">
+                                  {item.name}
+                                </h4>
+                                <p className="text-xs text-slate-600">
+                                  Generic: <strong>{item.generic_name}</strong>
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-2 text-xs">
+                              <div className="bg-white rounded-lg p-2 border border-slate-200">
+                                <span className="text-slate-400 block text-[10px] uppercase">
+                                  Dosage Form
+                                </span>
+                                <span className="font-semibold text-slate-800">
+                                  {item.dosage_form} ({item.standard_strength})
+                                </span>
+                              </div>
+                              <div className="bg-white rounded-lg p-2 border border-slate-200">
+                                <span className="text-slate-400 block text-[10px] uppercase">
+                                  Dispensing Note
+                                </span>
+                                <span className="font-semibold text-slate-800">
+                                  {item.prescription_status}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="text-xs text-slate-600 space-y-1">
+                              <p>
+                                <strong className="text-slate-700">Storage:</strong> {item.storage_note}
+                              </p>
+                              <p className="bg-amber-50/70 border border-amber-100 rounded-lg p-2 text-amber-950">
+                                <strong>Precaution Note (Demo):</strong> {item.precaution_note}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
             }

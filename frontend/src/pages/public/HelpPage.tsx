@@ -41,9 +41,9 @@ const FAQS: FaqItem[] = [
   },
   {
     category: 'Patient',
-    question: 'How do I cancel an appointment or download my Visit Slip / Prescription / Receipt?',
+    question: 'How do I cancel an appointment, check medicines, or download my Visit Slip / Receipt?',
     answer:
-      'Open your Patient Dashboard → My Appointments to print your Visit Slip or cancel any Pending/Confirmed visit. Open Prescriptions to print your Digital Rx, and Billing to pay pending invoices or print settled Receipts.',
+      'Open your Patient Dashboard → My Appointments to reschedule, cancel, or print your Visit Slip. Use Prescriptions to print Digital Rx, Medicine Lookup to search your prescribed items and the educational Hospital Formulary Reference, and Billing to pay invoices or print Receipts.',
   },
   {
     category: 'Doctor',
