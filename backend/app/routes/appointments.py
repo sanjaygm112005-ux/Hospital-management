@@ -13,6 +13,7 @@ from app.services.appointment_service import (
     reschedule_appointment,
     update_appointment_status,
 )
+from app.services.notification_service import get_queue_info
 
 router = APIRouter(prefix="/api/appointments", tags=["Appointments"])
 
@@ -49,7 +50,11 @@ def list_appointments(
         query = query.filter(Appointment.appointment_date == date_filter)
 
     appointments = query.order_by(Appointment.appointment_date.desc(), Appointment.id.desc()).all()
-    return [serialize_appointment(a) for a in appointments]
+    results = []
+    for a in appointments:
+        q_pos, ahead = get_queue_info(db, a)
+        results.append(serialize_appointment(a, queue_position=q_pos, patients_ahead=ahead))
+    return results
 
 
 @router.post("/", response_model=AppointmentOut, status_code=status.HTTP_201_CREATED)
@@ -77,7 +82,8 @@ def create_appointment(
         reason=payload.reason,
     )
     loaded = _appointment_query(db).filter(Appointment.id == appt.id).first()
-    return serialize_appointment(loaded)
+    q_pos, ahead = get_queue_info(db, loaded)
+    return serialize_appointment(loaded, queue_position=q_pos, patients_ahead=ahead)
 
 
 @router.get("/{appointment_id}", response_model=AppointmentOut)
@@ -95,7 +101,7 @@ def get_appointment(
     if current_user.role == UserRole.DOCTOR.value and appt.doctor.user_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
 
-    return serialize_appointment(appt)
+    return serialize_appointment(appt, *get_queue_info(db, appt))
 
 
 @router.patch("/{appointment_id}/status", response_model=AppointmentOut)
@@ -116,7 +122,8 @@ def patch_appointment_status(
         current_user=current_user,
     )
     loaded = _appointment_query(db).filter(Appointment.id == updated.id).first()
-    return serialize_appointment(loaded)
+    q_pos, ahead = get_queue_info(db, loaded)
+    return serialize_appointment(loaded, queue_position=q_pos, patients_ahead=ahead)
 
 
 @router.patch("/{appointment_id}/reschedule", response_model=AppointmentOut)
@@ -138,7 +145,8 @@ def patch_reschedule_appointment(
         current_user=current_user,
     )
     loaded = _appointment_query(db).filter(Appointment.id == updated.id).first()
-    return serialize_appointment(loaded)
+    q_pos, ahead = get_queue_info(db, loaded)
+    return serialize_appointment(loaded, queue_position=q_pos, patients_ahead=ahead)
 
 
 @router.delete("/{appointment_id}", status_code=status.HTTP_204_NO_CONTENT)

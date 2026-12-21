@@ -223,6 +223,8 @@ class AppointmentOut(BaseModel):
     time_slot: str
     reason: str
     status: str
+    queue_position: Optional[int] = None
+    patients_ahead: Optional[int] = None
     created_at: datetime
 
 
@@ -499,3 +501,24 @@ class BedsSummaryResponse(BaseModel):
     occupancy_rate: float
     categories: List[CategoryBreakdownOut]
     wards: List[WardSummaryOut]
+
+
+# ---------- Queue Notifications ----------
+
+class NotificationOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    user_id: int
+    appointment_id: Optional[int] = None
+    title: str
+    message: str
+    notification_type: str
+    channel: str
+    is_read: bool
+    created_at: datetime
+
+
+class NotificationsResponse(BaseModel):
+    unread_count: int
+    items: List[NotificationOut]

@@ -60,7 +60,11 @@ def serialize_doctor(doctor: Doctor, include_unverified: bool = False) -> Doctor
     )
 
 
-def serialize_appointment(appt: Appointment) -> AppointmentOut:
+def serialize_appointment(
+    appt: Appointment,
+    queue_position: Optional[int] = None,
+    patients_ahead: Optional[int] = None,
+) -> AppointmentOut:
     return AppointmentOut(
         id=appt.id,
         patient_id=appt.patient_id,
@@ -76,6 +80,8 @@ def serialize_appointment(appt: Appointment) -> AppointmentOut:
         time_slot=appt.time_slot,
         reason=appt.reason,
         status=appt.status,
+        queue_position=queue_position,
+        patients_ahead=patients_ahead,
         created_at=appt.created_at,
     )
 

@@ -67,7 +67,26 @@ export interface Appointment {
   time_slot: string;
   reason: string;
   status: AppointmentStatus;
+  queue_position?: number | null;
+  patients_ahead?: number | null;
   created_at: string;
+}
+
+export interface QueueNotification {
+  id: number;
+  user_id: number;
+  appointment_id: number | null;
+  title: string;
+  message: string;
+  notification_type: string;
+  channel: string;
+  is_read: boolean;
+  created_at: string;
+}
+
+export interface NotificationsResponse {
+  unread_count: number;
+  items: QueueNotification[];
 }
 
 export interface AvailableSlotsResponse {

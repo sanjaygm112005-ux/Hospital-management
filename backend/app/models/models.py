@@ -108,6 +108,11 @@ class User(Base):
         foreign_keys="Admission.patient_id",
         cascade="all, delete-orphan",
     )
+    notifications = relationship(
+        "Notification",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
 
     __table_args__ = (
         CheckConstraint("role IN ('patient', 'doctor', 'admin')", name="ck_users_role"),
@@ -360,3 +365,19 @@ class BedAssignment(Base):
     bed = relationship("HospitalBed", back_populates="assignments")
     patient = relationship("User", foreign_keys=[patient_id])
     assigned_by = relationship("User", foreign_keys=[assigned_by_id])
+
+
+class Notification(Base):
+    __tablename__ = "notifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    appointment_id = Column(Integer, ForeignKey("appointments.id", ondelete="CASCADE"), nullable=True, index=True)
+    title = Column(String(160), nullable=False)
+    message = Column(Text, nullable=False)
+    notification_type = Column(String(40), nullable=False, default="queue_alert", index=True)
+    channel = Column(String(40), nullable=False, default="In-App & Demo SMS")
+    is_read = Column(Boolean, nullable=False, default=False, index=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+    user = relationship("User", back_populates="notifications")

@@ -557,3 +557,63 @@ def test_hospital_beds_and_ward_allocation(client):
 
     assert client.delete(f"/api/beds/{bed_id}", headers=_auth_headers(admin_token)).status_code == 204
     assert client.delete(f"/api/beds/{spare_bed_id}", headers=_auth_headers(admin_token)).status_code == 204
+
+
+def test_queue_notification_one_person_before(client):
+    p1_token = _login(client, "patient1@medicare.demo", "Patient@123")
+    p2_token = _login(client, "patient2@medicare.demo", "Patient@123")
+    p3_token = _login(client, "patient3@medicare.demo", "Patient@123")
+    doc_token = _login(client, "medicine.hod@bapuji.demo", "Doctor@123")
+
+    doctors = client.get("/api/doctors/").json()
+    hod = next(d for d in doctors if d["email"] == "medicine.hod@bapuji.demo")
+    target_date = _next_monday()
+    slots = hod["availability"]["slots"]
+
+    # Patient 1 takes slot 0, Patient 2 takes slot 1 (1 person before P2!), Patient 3 takes slot 2
+    a1 = client.post(
+        "/api/appointments/",
+        headers=_auth_headers(p1_token),
+        json={"doctor_id": hod["id"], "appointment_date": target_date, "time_slot": slots[0], "reason": "Queue #1"},
+    )
+    assert a1.status_code == 201
+    assert a1.json()["patients_ahead"] == 0
+
+    a2 = client.post(
+        "/api/appointments/",
+        headers=_auth_headers(p2_token),
+        json={"doctor_id": hod["id"], "appointment_date": target_date, "time_slot": slots[1], "reason": "Queue #2"},
+    )
+    assert a2.status_code == 201
+    assert a2.json()["patients_ahead"] == 1
+
+    # Patient 2 immediately receives "1 Person Ahead of You" notification on booking
+    p2_notifs = client.get("/api/notifications/", headers=_auth_headers(p2_token)).json()
+    assert p2_notifs["unread_count"] >= 1
+    assert any(n["notification_type"] == "one_person_before" for n in p2_notifs["items"])
+
+    a3 = client.post(
+        "/api/appointments/",
+        headers=_auth_headers(p3_token),
+        json={"doctor_id": hod["id"], "appointment_date": target_date, "time_slot": slots[2], "reason": "Queue #3"},
+    )
+    assert a3.status_code == 201
+    assert a3.json()["patients_ahead"] == 2
+
+    # Doctor marks Patient 1 Completed -> Patient 2 gets "turn_next" AND Patient 3 gets "one_person_before"!
+    comp = client.patch(
+        f"/api/appointments/{a1.json()['id']}/status",
+        headers=_auth_headers(doc_token),
+        json={"status": "Completed"},
+    )
+    assert comp.status_code == 200
+
+    p2_after = client.get("/api/notifications/", headers=_auth_headers(p2_token)).json()
+    assert any(n["notification_type"] == "turn_next" for n in p2_after["items"])
+
+    p3_after = client.get("/api/notifications/", headers=_auth_headers(p3_token)).json()
+    assert any(n["notification_type"] == "one_person_before" for n in p3_after["items"])
+
+    # Mark all read works
+    assert client.post("/api/notifications/read-all", headers=_auth_headers(p2_token)).status_code == 200
+    assert client.get("/api/notifications/", headers=_auth_headers(p2_token)).json()["unread_count"] == 0

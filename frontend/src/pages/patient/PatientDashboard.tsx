@@ -3,9 +3,11 @@ import { Link, Route, Routes } from 'react-router-dom';
 import {
   AlertTriangle,
   BedDouble,
+  Bell,
   BookOpen,
   Calendar,
   CalendarPlus,
+  CheckCheck,
   CreditCard,
   FileText,
   Info,
@@ -24,7 +26,9 @@ import type {
   Bill,
   FormularyResponse,
   MedicalRecord,
+  NotificationsResponse,
   Prescription,
+  QueueNotification,
 } from '../../types';
 import { BookingWidget } from '../../components/common/BookingWidget';
 import { BedBoard } from '../../components/common/BedBoard';
@@ -57,6 +61,8 @@ export const PatientDashboard: React.FC = () => {
   const [records, setRecords] = useState<MedicalRecord[]>([]);
   const [bills, setBills] = useState<Bill[]>([]);
   const [formulary, setFormulary] = useState<FormularyResponse | null>(null);
+  const [notifications, setNotifications] = useState<QueueNotification[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
   const [medSearch, setMedSearch] = useState('');
   const [medFilter, setMedFilter] = useState('All');
   const [loading, setLoading] = useState(true);
@@ -87,18 +93,21 @@ export const PatientDashboard: React.FC = () => {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [a, p, r, b, f] = await Promise.all([
+      const [a, p, r, b, f, n] = await Promise.all([
         apiClient.get<Appointment[]>('/appointments/'),
         apiClient.get<Prescription[]>('/prescriptions/'),
         apiClient.get<MedicalRecord[]>('/medical-records/'),
         apiClient.get<Bill[]>('/billing/'),
         apiClient.get<FormularyResponse>('/pharmacy/formulary'),
+        apiClient.get<NotificationsResponse>('/notifications/'),
       ]);
       setAppointments(a.data);
       setPrescriptions(p.data);
       setRecords(r.data);
       setBills(b.data);
       setFormulary(f.data);
+      setNotifications(n.data.items);
+      setUnreadCount(n.data.unread_count);
     } catch {
       // handled gracefully per section
     } finally {
@@ -109,6 +118,40 @@ export const PatientDashboard: React.FC = () => {
   useEffect(() => {
     void loadAll();
   }, [loadAll]);
+
+  // Poll live queue notifications every 15s so doctor completion triggers an instant alert
+  useEffect(() => {
+    const timer = window.setInterval(async () => {
+      try {
+        const res = await apiClient.get<NotificationsResponse>('/notifications/');
+        setNotifications(res.data.items);
+        setUnreadCount(res.data.unread_count);
+      } catch {
+        // silent background poll
+      }
+    }, 15000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const handleMarkNotificationRead = async (id: number) => {
+    try {
+      await apiClient.patch(`/notifications/${id}/read`);
+      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: true } : n)));
+      setUnreadCount((c) => Math.max(c - 1, 0));
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleMarkAllNotificationsRead = async () => {
+    try {
+      await apiClient.post('/notifications/read-all');
+      setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+      setUnreadCount(0);
+    } catch {
+      // ignore
+    }
+  };
 
   useEffect(() => {
     if (user) {
@@ -256,8 +299,71 @@ export const PatientDashboard: React.FC = () => {
     );
   });
 
+  const navItems: SidebarNavItem[] = NAV_ITEMS.map((item) =>
+    item.to === '/patient/appointments'
+      ? item
+      : item
+  ).concat([]);
+  navItems.splice(3, 0, {
+    to: '/patient/notifications',
+    label: 'Queue Messages',
+    icon: <Bell className="w-4 h-4" />,
+    badge: unreadCount,
+  });
+
+  const latestPriorityAlert = notifications.find(
+    (n) =>
+      !n.is_read &&
+      (n.notification_type === 'one_person_before' || n.notification_type === 'turn_next')
+  );
+
   return (
-    <DashboardLayout title="Patient Portal" roleLabel="Patient" navItems={NAV_ITEMS}>
+    <DashboardLayout
+      title="Patient Portal"
+      roleLabel="Patient"
+      navItems={navItems}
+      headerRight={
+        <Link
+          to="/patient/notifications"
+          className="relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700"
+        >
+          <Bell className="w-4 h-4 text-teal-600" />
+          <span className="hidden md:inline">Alerts</span>
+          {unreadCount > 0 && (
+            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">
+              {unreadCount}
+            </span>
+          )}
+        </Link>
+      }
+    >
+      {latestPriorityAlert && (
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-sm shadow-xs">
+          <div className="flex items-start gap-2.5">
+            <Bell className="w-5 h-5 text-amber-700 shrink-0 mt-0.5 animate-bounce" />
+            <div>
+              <p className="font-bold">{latestPriorityAlert.title}</p>
+              <p className="text-xs text-amber-900 mt-0.5">{latestPriorityAlert.message}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              to="/patient/notifications"
+              className="px-3 py-1.5 rounded-lg bg-amber-700 text-white text-xs font-semibold"
+            >
+              Open Messages
+            </Link>
+            <button
+              type="button"
+              onClick={() => void handleMarkNotificationRead(latestPriorityAlert.id)}
+              className="px-3 py-1.5 rounded-lg border border-amber-300 bg-white text-xs font-semibold text-amber-900"
+            >
+              Mark Read
+            </button>
+          </div>
+        </div>
+      )}
+
       {feedback && (
         <div className="mb-6 flex items-center justify-between p-4 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 text-sm">
           <span>{feedback}</span>
@@ -382,9 +488,28 @@ export const PatientDashboard: React.FC = () => {
                         className="p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                       >
                         <div className="space-y-1">
-                          <div className="flex items-center gap-2.5">
+                          <div className="flex flex-wrap items-center gap-2">
                             <span className="font-bold text-slate-900">{appt.doctor_name}</span>
                             <StatusBadge status={appt.status} />
+                            {(appt.status === 'Pending' || appt.status === 'Confirmed') &&
+                              appt.patients_ahead !== null &&
+                              appt.patients_ahead !== undefined && (
+                                <span
+                                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+                                    appt.patients_ahead === 0
+                                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                      : appt.patients_ahead === 1
+                                      ? 'bg-amber-50 text-amber-800 border-amber-300'
+                                      : 'bg-sky-50 text-sky-800 border-sky-200'
+                                  }`}
+                                >
+                                  {appt.patients_ahead === 0
+                                    ? 'Next in Queue (#1)'
+                                    : appt.patients_ahead === 1
+                                    ? '1 Person Before You'
+                                    : `Queue #${appt.queue_position} (${appt.patients_ahead} ahead)`}
+                                </span>
+                              )}
                           </div>
                           <p className="text-xs text-slate-600">
                             {appt.department_name} • {appt.doctor_specialization}
@@ -422,6 +547,83 @@ export const PatientDashboard: React.FC = () => {
                             </>
                           )}
                         </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            }
+          />
+
+          <Route
+            path="notifications"
+            element={
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+                      <Bell className="w-5 h-5 text-teal-600" />
+                      Queue Alerts &amp; Messages ({unreadCount} unread)
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Automatic messages when 1 patient remains ahead of you or when the patient right before you completes their visit (In-App &amp; Demo SMS simulation).
+                    </p>
+                  </div>
+                  {unreadCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => void handleMarkAllNotificationsRead()}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold"
+                    >
+                      <CheckCheck className="w-4 h-4" /> Mark All Read
+                    </button>
+                  )}
+                </div>
+
+                {notifications.length === 0 ? (
+                  <p className="text-sm text-slate-500 py-6 text-center">
+                    No queue messages yet. Book an appointment to receive live turn alerts.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {notifications.map((n) => (
+                      <div
+                        key={n.id}
+                        className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                          n.is_read
+                            ? 'border-slate-200 bg-white'
+                            : n.notification_type === 'one_person_before' ||
+                              n.notification_type === 'turn_next'
+                            ? 'border-amber-300 bg-amber-50/70'
+                            : 'border-sky-200 bg-sky-50/60'
+                        }`}
+                      >
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-bold text-sm text-slate-900">{n.title}</span>
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                              {n.channel}
+                            </span>
+                            {!n.is_read && (
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-600 text-white">
+                                NEW
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-700 leading-relaxed">{n.message}</p>
+                          <p className="text-[11px] text-slate-400">
+                            {new Date(n.created_at).toLocaleString()}
+                          </p>
+                        </div>
+                        {!n.is_read && (
+                          <button
+                            type="button"
+                            onClick={() => void handleMarkNotificationRead(n.id)}
+                            className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shrink-0"
+                          >
+                            Mark Read
+                          </button>
+                        )}
                       </div>
                     ))}
                   </div>

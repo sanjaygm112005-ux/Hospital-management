@@ -7,6 +7,7 @@ from app.middleware.auth import get_current_doctor, get_current_user
 from app.models import Appointment, AppointmentStatus, Doctor, Prescription, User, UserRole
 from app.routes.helpers import serialize_prescription
 from app.schemas import PrescriptionCreate, PrescriptionOut
+from app.services.notification_service import notify_queue_progression
 
 router = APIRouter(prefix="/api/prescriptions", tags=["Prescriptions"])
 
@@ -69,10 +70,19 @@ def create_prescription(
     db.add(rx)
 
     # Mark appointment completed if still Pending or Confirmed when prescription is issued
+    completed_now = False
     if appointment.status in (AppointmentStatus.PENDING.value, AppointmentStatus.CONFIRMED.value):
         appointment.status = AppointmentStatus.COMPLETED.value
+        completed_now = True
 
     db.commit()
+    if completed_now:
+        notify_queue_progression(
+            db,
+            doctor_id=appointment.doctor_id,
+            appointment_date=appointment.appointment_date,
+            changed_appointment=appointment,
+        )
     loaded = _rx_query(db).filter(Prescription.id == rx.id).first()
     return serialize_prescription(loaded)
 

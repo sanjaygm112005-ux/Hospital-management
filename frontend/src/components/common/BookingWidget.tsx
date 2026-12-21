@@ -189,6 +189,23 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
           </div>
         </div>
 
+        <div className="mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
+          {confirmedAppointment.patients_ahead === 0 ? (
+            <p>
+              <strong>Queue #1:</strong> You are first in line for this session! A notification message has been saved in <strong>Queue Messages</strong>.
+            </p>
+          ) : confirmedAppointment.patients_ahead === 1 ? (
+            <p>
+              <strong>Queue Alert (1 Person Before You):</strong> Only 1 patient is ahead of you — we have sent a message to your <strong>Queue Messages</strong> tab so you can arrive early.
+            </p>
+          ) : (
+            <p>
+              <strong>Queue Position #{confirmedAppointment.queue_position ?? '-'}:</strong>{' '}
+              {confirmedAppointment.patients_ahead ?? 0} patients are ahead of you. You will automatically receive a message when 1 person remains before your turn.
+            </p>
+          )}
+        </div>
+
         <div className="flex flex-wrap items-center gap-3 mt-6">
           <Link
             to="/patient/appointments"

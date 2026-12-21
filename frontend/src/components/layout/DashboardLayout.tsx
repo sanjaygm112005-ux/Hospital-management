@@ -8,12 +8,14 @@ export interface SidebarNavItem {
   label: string;
   icon: React.ReactNode;
   end?: boolean;
+  badge?: number;
 }
 
 interface DashboardLayoutProps {
   title: string;
   roleLabel: string;
   navItems: SidebarNavItem[];
+  headerRight?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -21,6 +23,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   title,
   roleLabel,
   navItems,
+  headerRight,
   children,
 }) => {
   const { user, logout } = useAuth();
@@ -39,7 +42,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           <div className="w-8 h-8 rounded-lg bg-teal-500 text-white flex items-center justify-center">
             <Activity className="w-4 h-4" />
           </div>
-          <span className="text-lg font-extrabold text-white">MediCare</span>
+          <span className="text-lg font-extrabold text-white">BapujiHMS</span>
         </Link>
         <button
           type="button"
@@ -74,7 +77,12 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             }
           >
             {item.icon}
-            <span>{item.label}</span>
+            <span className="flex-1">{item.label}</span>
+            {item.badge && item.badge > 0 ? (
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-slate-950">
+                {item.badge}
+              </span>
+            ) : null}
           </NavLink>
         ))}
       </nav>
@@ -138,9 +146,12 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             </button>
             <h1 className="text-lg sm:text-xl font-bold text-slate-900 truncate">{title}</h1>
           </div>
-          <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-sky-50 text-sky-800 border border-sky-200">
-            Fictional Demo Data
-          </span>
+          <div className="flex items-center gap-3">
+            {headerRight}
+            <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-sky-50 text-sky-800 border border-sky-200">
+              Bapuji Hospital, Davangere • Demo
+            </span>
+          </div>
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">

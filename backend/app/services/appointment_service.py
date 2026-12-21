@@ -13,6 +13,7 @@ from app.models import (
     User,
     UserRole,
 )
+from app.services.notification_service import notify_on_booking, notify_queue_progression
 
 
 def get_doctor_available_slots(db: Session, doctor_id: int, target_date: date) -> Dict:
@@ -160,6 +161,7 @@ def book_appointment(
     db.add(bill)
     db.commit()
     db.refresh(appointment)
+    notify_on_booking(db, appointment)
     return appointment
 
 
@@ -223,6 +225,7 @@ def reschedule_appointment(
         )
 
     db.refresh(appointment)
+    notify_on_booking(db, appointment, rescheduled=True)
     return appointment
 
 
@@ -274,67 +277,10 @@ def update_appointment_status(
 
     db.commit()
     db.refresh(appointment)
-    return appointment
-
-
-def reschedule_appointment(
-    db: Session,
-    appointment: Appointment,
-    new_date: date,
-    new_slot: str,
-    current_user: User,
-) -> Appointment:
-    if current_user.role == UserRole.PATIENT.value and appointment.patient_id != current_user.id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You can only reschedule your own appointments",
-        )
-    if current_user.role == UserRole.DOCTOR.value:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Doctors cannot reschedule patient slots directly",
-        )
-
-    if appointment.status not in (
-        AppointmentStatus.PENDING.value,
-        AppointmentStatus.CONFIRMED.value,
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot reschedule an appointment with status '{appointment.status}'",
-        )
-
-    _validate_doctor_schedule_slot(appointment.doctor, new_date, new_slot)
-
-    conflict = (
-        db.query(Appointment)
-        .filter(
-            Appointment.id != appointment.id,
-            Appointment.doctor_id == appointment.doctor_id,
-            Appointment.appointment_date == new_date,
-            Appointment.time_slot == new_slot,
-            Appointment.status != AppointmentStatus.CANCELLED.value,
-        )
-        .first()
+    notify_queue_progression(
+        db,
+        doctor_id=appointment.doctor_id,
+        appointment_date=appointment.appointment_date,
+        changed_appointment=appointment,
     )
-    if conflict:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="The selected time slot is already booked. Please choose another slot.",
-        )
-
-    appointment.appointment_date = new_date
-    appointment.time_slot = new_slot
-    appointment.status = AppointmentStatus.PENDING.value
-
-    try:
-        db.commit()
-    except IntegrityError:
-        db.rollback()
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="This time slot was just booked by another patient.",
-        )
-
-    db.refresh(appointment)
     return appointment
