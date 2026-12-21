@@ -28,6 +28,11 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+      <div className="bg-sky-950 text-sky-100 text-[11px] py-1 px-4 text-center">
+        <span className="font-semibold text-teal-300">Bapuji Hospital, Davangere, Karnataka</span>
+        <span className="mx-1.5 opacity-60">•</span>
+        <span>Academic SEPM Demonstration — Not connected to live Bapuji Hospital clinical systems</span>
+      </div>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5 group">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-600 to-sky-800 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
@@ -35,10 +40,10 @@ export const Navbar: React.FC = () => {
           </div>
           <div>
             <span className="text-lg font-extrabold tracking-tight text-slate-900">
-              Medi<span className="text-teal-600">Care</span>
+              Bapuji<span className="text-teal-600">HMS</span>
             </span>
             <span className="hidden sm:inline-block ml-2 text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200">
-              Hospital HMS
+              Davangere • MediCare
             </span>
           </div>
         </Link>

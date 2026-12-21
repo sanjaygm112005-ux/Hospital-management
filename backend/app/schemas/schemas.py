@@ -115,9 +115,15 @@ class DoctorCreate(BaseModel):
     password: str = Field(..., min_length=8, max_length=128)
     phone: Optional[str] = Field(default=None, max_length=30)
     department_id: Optional[int] = None
+    hospital_name: str = Field(default="Bapuji Hospital, Davangere", max_length=150)
     specialization: str = Field(..., min_length=2, max_length=150)
     qualification: str = Field(..., min_length=2, max_length=200)
+    experience_years: int = Field(default=0, ge=0, le=70)
+    photo_url: Optional[str] = Field(default=None, max_length=500)
     consultation_fee: float = Field(..., ge=0)
+    is_verified: bool = False
+    is_active: bool = True
+    verification_source: Optional[str] = Field(default=None, max_length=255)
     availability: Optional[Dict[str, Any]] = None
 
     @field_validator("password")
@@ -130,10 +136,25 @@ class DoctorUpdate(BaseModel):
     name: Optional[str] = Field(default=None, min_length=2, max_length=120)
     phone: Optional[str] = Field(default=None, max_length=30)
     department_id: Optional[int] = None
+    hospital_name: Optional[str] = Field(default=None, min_length=2, max_length=150)
     specialization: Optional[str] = Field(default=None, min_length=2, max_length=150)
     qualification: Optional[str] = Field(default=None, min_length=2, max_length=200)
+    experience_years: Optional[int] = Field(default=None, ge=0, le=70)
+    photo_url: Optional[str] = Field(default=None, max_length=500)
     consultation_fee: Optional[float] = Field(default=None, ge=0)
+    is_verified: Optional[bool] = None
+    is_active: Optional[bool] = None
+    verification_source: Optional[str] = Field(default=None, max_length=255)
     availability: Optional[Dict[str, Any]] = None
+
+
+class DoctorVerifyUpdate(BaseModel):
+    is_verified: bool
+    verification_source: Optional[str] = Field(default=None, max_length=255)
+
+
+class DoctorActiveUpdate(BaseModel):
+    is_active: bool
 
 
 class DoctorAvailabilityUpdate(BaseModel):
@@ -154,9 +175,15 @@ class DoctorOut(BaseModel):
     phone: Optional[str] = None
     department_id: Optional[int] = None
     department_name: Optional[str] = None
+    hospital_name: str = "Bapuji Hospital, Davangere"
     specialization: str
     qualification: str
-    consultation_fee: float
+    experience_years: int = 0
+    photo_url: Optional[str] = None
+    consultation_fee: Optional[float] = None
+    is_verified: bool = False
+    is_active: bool = True
+    verification_source: Optional[str] = None
     availability: Dict[str, Any]
 
 
@@ -340,10 +367,32 @@ class FormularyResponse(BaseModel):
 
 # ---------- Hospital Bed & Ward Facility ----------
 
+class WardOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    ward_type: str
+    floor_block: str
+    department_id: Optional[int] = None
+    total_capacity: int
+    daily_rate: float
+    is_demo_data: bool = True
+    source_note: Optional[str] = None
+
+
+class WardCapacityUpdate(BaseModel):
+    total_capacity: Optional[int] = Field(default=None, ge=0)
+    daily_rate: Optional[float] = Field(default=None, ge=0)
+    source_note: Optional[str] = Field(default=None, max_length=255)
+
+
 class BedCreate(BaseModel):
     bed_code: str = Field(..., min_length=2, max_length=30)
+    ward_id: Optional[int] = None
     ward_name: str = Field(..., min_length=2, max_length=100)
     ward_type: str = Field(..., min_length=2, max_length=50)
+    bed_category: str = Field(default="General Ward", min_length=2, max_length=50)
     department_id: Optional[int] = None
     floor_wing: str = Field(..., min_length=2, max_length=80)
     daily_rate: float = Field(..., ge=0)
@@ -351,8 +400,17 @@ class BedCreate(BaseModel):
 
 
 class BedAssignUpdate(BaseModel):
-    status: str = Field(..., pattern="^(Available|Occupied|Reserved|Maintenance)$")
+    status: str = Field(..., pattern="^(Available|Occupied|Reserved|Under Maintenance)$")
     patient_id: Optional[int] = None
+    doctor_id: Optional[int] = None
+    admission_reason: Optional[str] = Field(default=None, max_length=1000)
+    expected_discharge_date: Optional[date] = None
+    notes: Optional[str] = Field(default=None, max_length=500)
+
+
+class BedTransferRequest(BaseModel):
+    from_bed_id: int
+    to_bed_id: int
     notes: Optional[str] = Field(default=None, max_length=500)
 
 
@@ -361,8 +419,10 @@ class BedOut(BaseModel):
 
     id: int
     bed_code: str
+    ward_id: Optional[int] = None
     ward_name: str
     ward_type: str
+    bed_category: str
     department_id: Optional[int] = None
     department_name: Optional[str] = None
     floor_wing: str
@@ -371,15 +431,47 @@ class BedOut(BaseModel):
     patient_id: Optional[int] = None
     patient_name: Optional[str] = None
     admitted_at: Optional[datetime] = None
+    expected_discharge_date: Optional[date] = None
     notes: Optional[str] = None
     updated_at: datetime
 
 
+class AdmissionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    patient_id: int
+    patient_name: str
+    doctor_id: Optional[int] = None
+    doctor_name: Optional[str] = None
+    bed_id: Optional[int] = None
+    bed_code: Optional[str] = None
+    ward_name: Optional[str] = None
+    bed_category: Optional[str] = None
+    admission_reason: str
+    status: str
+    admission_date: datetime
+    expected_discharge_date: Optional[date] = None
+    discharge_date: Optional[datetime] = None
+    notes: Optional[str] = None
+
+
 class WardSummaryOut(BaseModel):
+    ward_id: Optional[int] = None
     ward_name: str
     ward_type: str
     floor_wing: str
     daily_rate: float
+    configured_capacity: int = 0
+    total: int
+    available: int
+    occupied: int
+    reserved: int
+    maintenance: int
+
+
+class CategoryBreakdownOut(BaseModel):
+    category: str
     total: int
     available: int
     occupied: int
@@ -388,10 +480,22 @@ class WardSummaryOut(BaseModel):
 
 
 class BedsSummaryResponse(BaseModel):
+    hospital_name: str = "Bapuji Hospital, Davangere, Karnataka"
+    is_demo_data: bool = True
+    demo_notice: str
+    official_reference_note: str
     total_beds: int
     available_beds: int
     occupied_beds: int
     reserved_beds: int
     maintenance_beds: int
+    icu_total: int
+    icu_available: int
+    general_ward_total: int
+    private_room_total: int
+    semi_private_room_total: int
+    emergency_total: int
+    current_admissions: int
     occupancy_rate: float
+    categories: List[CategoryBreakdownOut]
     wards: List[WardSummaryOut]

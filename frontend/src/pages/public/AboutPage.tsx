@@ -6,13 +6,13 @@ export const AboutPage: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
       <div className="bg-gradient-to-br from-sky-900 to-teal-900 rounded-3xl p-8 md:p-12 text-white">
         <span className="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white/15 text-teal-200 mb-4">
-          About MediCare Hospital
+          Bapuji Hospital • Davangere, Karnataka
         </span>
         <h1 className="text-3xl md:text-5xl font-extrabold max-w-3xl leading-tight">
-          Modernizing Healthcare Operations with Reliability & Care
+          Bapuji Hospital Digital Management Portal (SEPM Project)
         </h1>
         <p className="text-sky-100 mt-4 max-w-2xl leading-relaxed">
-          MediCare is a comprehensive Hospital Management System designed for Software Engineering and Project Management (SEPM) excellence, demonstrating structured Waterfall SDLC delivery, role-based access control, and real-time PostgreSQL scheduling.
+          Attached to J.J.M. Medical College (Bapuji Educational Association), Bapuji Hospital serves Davangere and central Karnataka as a major multi-specialty teaching hospital. This MediCare portal demonstrates structured appointment booking, verified doctor directories, and inpatient ward &amp; bed allocation.
         </p>
       </div>
 
@@ -46,9 +46,9 @@ export const AboutPage: React.FC = () => {
 
       <div className="bg-white rounded-2xl p-8 border border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">Academic & Clinical Disclaimer</h2>
+          <h2 className="text-2xl font-bold text-slate-900">Academic &amp; Data Accuracy Notice</h2>
           <p className="text-sm text-slate-600 mt-3 leading-relaxed">
-            This platform is an academic software engineering demonstration. All doctors, patients, staff members, prescriptions, and billing entries seeded in the system are completely fictional demonstration records.
+            This platform is an academic software engineering demonstration focused solely on Bapuji Hospital, Davangere, and is NOT connected to Bapuji Hospital&apos;s live hospital systems. Institutional details and faculty listings reference official J.J.M. Medical College records (<span className="font-semibold">jjmmc.org</span>); patient records, appointments, OPD fees, and live bed counts are clearly labeled DEMO DATA.
           </p>
         </div>
         <ul className="space-y-3 text-sm text-slate-700">

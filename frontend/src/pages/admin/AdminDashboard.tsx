@@ -5,11 +5,14 @@ import {
   BedDouble,
   Building2,
   Calendar,
+  CheckCircle2,
   CreditCard,
   Download,
+  Edit3,
   FileBarChart2,
   GitBranch,
   Plus,
+  Power,
   Search,
   Stethoscope,
   Trash2,
@@ -71,11 +74,27 @@ export const AdminDashboard: React.FC = () => {
   const [docName, setDocName] = useState('');
   const [docEmail, setDocEmail] = useState('');
   const [docPassword, setDocPassword] = useState('Doctor@123');
-  const [docPhone, setDocPhone] = useState('');
+  const [docPhone, setDocPhone] = useState('+91-8192-253850');
   const [docDeptId, setDocDeptId] = useState<number | ''>('');
   const [docSpec, setDocSpec] = useState('');
   const [docQual, setDocQual] = useState('');
-  const [docFee, setDocFee] = useState('900');
+  const [docExp, setDocExp] = useState('0');
+  const [docPhotoUrl, setDocPhotoUrl] = useState('');
+  const [docFee, setDocFee] = useState('300');
+  const [docVerified, setDocVerified] = useState(false);
+  const [docSource, setDocSource] = useState('');
+
+  // Edit Doctor Modal
+  const [editingDoc, setEditingDoc] = useState<Doctor | null>(null);
+  const [editDocName, setEditDocName] = useState('');
+  const [editDocPhone, setEditDocPhone] = useState('');
+  const [editDocDeptId, setEditDocDeptId] = useState<number | ''>('');
+  const [editDocSpec, setEditDocSpec] = useState('');
+  const [editDocQual, setEditDocQual] = useState('');
+  const [editDocExp, setEditDocExp] = useState('0');
+  const [editDocPhotoUrl, setEditDocPhotoUrl] = useState('');
+  const [editDocFee, setEditDocFee] = useState('300');
+  const [editDocSource, setEditDocSource] = useState('');
 
   // Add Department Modal
   const [deptModal, setDeptModal] = useState(false);
@@ -94,7 +113,7 @@ export const AdminDashboard: React.FC = () => {
     try {
       const [sRes, dRes, pRes, depRes, aRes, stRes, bRes, rRes] = await Promise.all([
         apiClient.get<AdminStats>('/admin/stats'),
-        apiClient.get<Doctor[]>('/doctors/'),
+        apiClient.get<Doctor[]>('/doctors/', { params: { include_inactive: true } }),
         apiClient.get<User[]>('/patients/'),
         apiClient.get<Department[]>('/departments/'),
         apiClient.get<Appointment[]>('/appointments/'),
@@ -130,19 +149,90 @@ export const AdminDashboard: React.FC = () => {
         password: docPassword,
         phone: docPhone || null,
         department_id: docDeptId ? Number(docDeptId) : null,
+        hospital_name: 'Bapuji Hospital, Davangere',
         specialization: docSpec,
         qualification: docQual,
+        experience_years: Number(docExp) || 0,
+        photo_url: docPhotoUrl.trim() || null,
         consultation_fee: Number(docFee),
+        is_verified: docVerified,
+        verification_source: docSource.trim() || (docVerified ? 'Verified by Admin' : 'DEMO DATA — Pending Verification'),
       });
       setDocModal(false);
       setDocName('');
       setDocEmail('');
       setDocSpec('');
       setDocQual('');
-      setFeedback('Doctor profile created.');
+      setDocExp('0');
+      setDocPhotoUrl('');
+      setDocVerified(false);
+      setDocSource('');
+      setFeedback('Doctor profile created for Bapuji Hospital, Davangere.');
       await loadAll();
     } catch (err) {
       setFeedback(getApiErrorMessage(err, 'Could not add doctor.'));
+    }
+  };
+
+  const openEditDoctor = (d: Doctor) => {
+    setEditingDoc(d);
+    setEditDocName(d.name);
+    setEditDocPhone(d.phone || '');
+    setEditDocDeptId(d.department_id || '');
+    setEditDocSpec(d.specialization);
+    setEditDocQual(d.qualification);
+    setEditDocExp(String(d.experience_years || 0));
+    setEditDocPhotoUrl(d.photo_url || '');
+    setEditDocFee(String(d.consultation_fee ?? 300));
+    setEditDocSource(d.verification_source || '');
+  };
+
+  const handleUpdateDoctor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingDoc) return;
+    try {
+      await apiClient.put(`/doctors/${editingDoc.id}`, {
+        name: editDocName.trim(),
+        phone: editDocPhone.trim() || null,
+        department_id: editDocDeptId ? Number(editDocDeptId) : null,
+        specialization: editDocSpec.trim(),
+        qualification: editDocQual.trim(),
+        experience_years: Number(editDocExp) || 0,
+        photo_url: editDocPhotoUrl.trim() || null,
+        consultation_fee: Number(editDocFee) || 0,
+        verification_source: editDocSource.trim() || null,
+      });
+      setEditingDoc(null);
+      setFeedback('Doctor profile updated.');
+      await loadAll();
+    } catch (err) {
+      setFeedback(getApiErrorMessage(err, 'Could not update doctor.'));
+    }
+  };
+
+  const handleToggleVerifyDoctor = async (d: Doctor) => {
+    try {
+      await apiClient.patch(`/doctors/${d.id}/verify`, {
+        is_verified: !d.is_verified,
+      });
+      setFeedback(
+        !d.is_verified
+          ? `${d.name} marked Verified (fee & schedule now visible).`
+          : `${d.name} marked Unverified (fee & schedule hidden).`
+      );
+      await loadAll();
+    } catch (err) {
+      setFeedback(getApiErrorMessage(err, 'Could not update verification status.'));
+    }
+  };
+
+  const handleToggleActiveDoctor = async (d: Doctor) => {
+    try {
+      await apiClient.patch(`/doctors/${d.id}/status`, { is_active: !d.is_active });
+      setFeedback(!d.is_active ? `${d.name} reactivated.` : `${d.name} deactivated.`);
+      await loadAll();
+    } catch (err) {
+      setFeedback(getApiErrorMessage(err, 'Could not change doctor active status.'));
     }
   };
 
@@ -328,11 +418,15 @@ export const AdminDashboard: React.FC = () => {
             index
             element={
               <div className="space-y-6">
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {[
-                    { label: 'Total Patients', value: stats?.counts.patients || 0 },
-                    { label: 'Active Doctors', value: stats?.counts.doctors || 0 },
-                    { label: 'Appointments', value: stats?.counts.appointments || 0 },
+                    { label: 'Total Registered Doctors', value: stats?.counts.doctors || 0 },
+                    { label: 'Verified Doctors', value: stats?.counts.verified_doctors ?? 0 },
+                    { label: 'Total Beds (Demo)', value: stats?.counts.beds_total ?? 0 },
+                    { label: 'Available Beds (Demo)', value: stats?.counts.beds_available ?? 0 },
+                    { label: 'Occupied Beds (Demo)', value: stats?.counts.beds_occupied ?? 0 },
+                    { label: 'ICU Beds Available', value: stats?.counts.icu_available ?? 0 },
+                    { label: 'Current Admissions', value: stats?.counts.current_admissions ?? 0 },
                     {
                       label: 'Collected Revenue',
                       value: `₹${(stats?.revenue.paid || 0).toFixed(0)}`,
@@ -342,7 +436,7 @@ export const AdminDashboard: React.FC = () => {
                       key={kpi.label}
                       className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs"
                     >
-                      <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                         {kpi.label}
                       </p>
                       <p className="text-3xl font-extrabold text-slate-900 mt-2">{kpi.value}</p>
@@ -464,29 +558,87 @@ export const AdminDashboard: React.FC = () => {
                   <table className="w-full text-sm text-left">
                     <thead className="text-xs text-slate-500 uppercase border-b border-slate-200">
                       <tr>
-                        <th className="py-3 pr-4">Name</th>
+                        <th className="py-3 pr-4">Doctor</th>
                         <th className="py-3 pr-4">Department</th>
-                        <th className="py-3 pr-4">Specialization</th>
+                        <th className="py-3 pr-4">Qualification</th>
                         <th className="py-3 pr-4">Fee</th>
-                        <th className="py-3">Action</th>
+                        <th className="py-3 pr-4">Status</th>
+                        <th className="py-3">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {filteredDoctors.map((d) => (
-                        <tr key={d.id}>
-                          <td className="py-3 pr-4 font-semibold text-slate-900">{d.name}</td>
+                        <tr key={d.id} className={!d.is_active ? 'opacity-60 bg-slate-50' : ''}>
+                          <td className="py-3 pr-4">
+                            <p className="font-semibold text-slate-900">{d.name}</p>
+                            <p className="text-xs text-slate-500">{d.specialization}</p>
+                          </td>
                           <td className="py-3 pr-4 text-slate-600">{d.department_name || '-'}</td>
-                          <td className="py-3 pr-4 text-slate-600">{d.specialization}</td>
-                          <td className="py-3 pr-4 font-semibold">₹{d.consultation_fee}</td>
+                          <td className="py-3 pr-4 text-xs text-slate-600">{d.qualification}</td>
+                          <td className="py-3 pr-4 font-semibold">
+                            {d.consultation_fee !== null ? `₹${d.consultation_fee}` : '-'}
+                          </td>
+                          <td className="py-3 pr-4">
+                            <div className="flex flex-col gap-1 items-start">
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                  d.is_verified
+                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                    : 'bg-amber-50 text-amber-800 border-amber-200'
+                                }`}
+                              >
+                                {d.is_verified ? 'Verified' : 'Unverified'}
+                              </span>
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                                  d.is_active
+                                    ? 'bg-sky-50 text-sky-700 border-sky-200'
+                                    : 'bg-rose-50 text-rose-700 border-rose-200'
+                                }`}
+                              >
+                                {d.is_active ? 'Active' : 'Inactive'}
+                              </span>
+                            </div>
+                          </td>
                           <td className="py-3">
-                            <button
-                              type="button"
-                              onClick={() => void handleDeleteDoctor(d.id)}
-                              className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
-                              title="Delete doctor"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => openEditDoctor(d)}
+                                className="p-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100"
+                                title="Edit profile"
+                              >
+                                <Edit3 className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void handleToggleVerifyDoctor(d)}
+                                className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold border ${
+                                  d.is_verified
+                                    ? 'border-amber-200 text-amber-800 hover:bg-amber-50'
+                                    : 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                                }`}
+                              >
+                                <CheckCircle2 className="w-3 h-3" />
+                                {d.is_verified ? 'Unverify' : 'Verify'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void handleToggleActiveDoctor(d)}
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 text-slate-700 hover:bg-slate-100"
+                              >
+                                <Power className="w-3 h-3" />
+                                {d.is_active ? 'Deactivate' : 'Activate'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void handleDeleteDoctor(d.id)}
+                                className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
+                                title="Delete doctor"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -1018,15 +1170,26 @@ export const AdminDashboard: React.FC = () => {
             onChange={(e) => setDocSpec(e.target.value)}
             className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
           />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-3">
             <input
               type="text"
               required
-              placeholder="Qualification (e.g., MD)"
+              placeholder="Qualification"
               value={docQual}
               onChange={(e) => setDocQual(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+              className="col-span-2 rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
             />
+            <input
+              type="number"
+              required
+              min="0"
+              placeholder="Exp (Yrs)"
+              value={docExp}
+              onChange={(e) => setDocExp(e.target.value)}
+              className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
             <input
               type="number"
               required
@@ -1034,9 +1197,32 @@ export const AdminDashboard: React.FC = () => {
               placeholder="Fee (₹)"
               value={docFee}
               onChange={(e) => setDocFee(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+              className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+            />
+            <input
+              type="url"
+              placeholder="Photo URL (optional)"
+              value={docPhotoUrl}
+              onChange={(e) => setDocPhotoUrl(e.target.value)}
+              className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
             />
           </div>
+          <input
+            type="text"
+            placeholder="Verification source (e.g., jjmmc.org or Hospital Record)"
+            value={docSource}
+            onChange={(e) => setDocSource(e.target.value)}
+            className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+          />
+          <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+            <input
+              type="checkbox"
+              checked={docVerified}
+              onChange={(e) => setDocVerified(e.target.checked)}
+              className="rounded border-slate-300 text-teal-600"
+            />
+            Mark Verified immediately (fee &amp; OPD schedule become visible publicly)
+          </label>
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
@@ -1053,6 +1239,113 @@ export const AdminDashboard: React.FC = () => {
             </button>
           </div>
         </form>
+      </Modal>
+
+      {/* Edit Doctor Modal */}
+      <Modal
+        isOpen={!!editingDoc}
+        onClose={() => setEditingDoc(null)}
+        title={`Edit Doctor — ${editingDoc?.name || ''}`}
+      >
+        {editingDoc && (
+          <form onSubmit={handleUpdateDoctor} className="space-y-3">
+            <input
+              type="text"
+              required
+              placeholder="Full Name"
+              value={editDocName}
+              onChange={(e) => setEditDocName(e.target.value)}
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <input
+                type="tel"
+                placeholder="Phone"
+                value={editDocPhone}
+                onChange={(e) => setEditDocPhone(e.target.value)}
+                className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+              />
+              <select
+                value={editDocDeptId}
+                onChange={(e) => setEditDocDeptId(e.target.value ? Number(e.target.value) : '')}
+                className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+              >
+                <option value="">No Department</option>
+                {departments.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <input
+              type="text"
+              required
+              placeholder="Specialization"
+              value={editDocSpec}
+              onChange={(e) => setEditDocSpec(e.target.value)}
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+            />
+            <div className="grid grid-cols-3 gap-3">
+              <input
+                type="text"
+                required
+                placeholder="Qualification"
+                value={editDocQual}
+                onChange={(e) => setEditDocQual(e.target.value)}
+                className="col-span-2 rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+              />
+              <input
+                type="number"
+                min="0"
+                placeholder="Exp (Yrs)"
+                value={editDocExp}
+                onChange={(e) => setEditDocExp(e.target.value)}
+                className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <input
+                type="number"
+                min="0"
+                required
+                placeholder="Fee (₹)"
+                value={editDocFee}
+                onChange={(e) => setEditDocFee(e.target.value)}
+                className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+              />
+              <input
+                type="url"
+                placeholder="Photo URL (optional)"
+                value={editDocPhotoUrl}
+                onChange={(e) => setEditDocPhotoUrl(e.target.value)}
+                className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+              />
+            </div>
+            <input
+              type="text"
+              placeholder="Verification source"
+              value={editDocSource}
+              onChange={(e) => setEditDocSource(e.target.value)}
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+            />
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setEditingDoc(null)}
+                className="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold"
+              >
+                Save Changes
+              </button>
+            </div>
+          </form>
+        )}
       </Modal>
 
       {/* Add Department Modal */}

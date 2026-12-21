@@ -1,6 +1,7 @@
 import enum
 from datetime import datetime, timezone
 from sqlalchemy import (
+    Boolean,
     Column,
     Integer,
     String,
@@ -46,7 +47,13 @@ class BedStatus(str, enum.Enum):
     AVAILABLE = "Available"
     OCCUPIED = "Occupied"
     RESERVED = "Reserved"
-    MAINTENANCE = "Maintenance"
+    UNDER_MAINTENANCE = "Under Maintenance"
+
+
+class AdmissionStatus(str, enum.Enum):
+    ADMITTED = "Admitted"
+    DISCHARGED = "Discharged"
+    TRANSFERRED = "Transferred"
 
 
 class User(Base):
@@ -95,6 +102,12 @@ class User(Base):
         back_populates="patient",
         foreign_keys="HospitalBed.patient_id",
     )
+    admissions = relationship(
+        "Admission",
+        back_populates="patient",
+        foreign_keys="Admission.patient_id",
+        cascade="all, delete-orphan",
+    )
 
     __table_args__ = (
         CheckConstraint("role IN ('patient', 'doctor', 'admin')", name="ck_users_role"),
@@ -110,6 +123,7 @@ class Department(Base):
 
     doctors = relationship("Doctor", back_populates="department")
     staff_members = relationship("Staff", back_populates="department")
+    wards = relationship("HospitalWard", back_populates="department")
     beds = relationship("HospitalBed", back_populates="department")
 
 
@@ -119,9 +133,15 @@ class Doctor(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False)
     department_id = Column(Integer, ForeignKey("departments.id", ondelete="SET NULL"), nullable=True, index=True)
+    hospital_name = Column(String(150), nullable=False, default="Bapuji Hospital, Davangere")
     specialization = Column(String(150), nullable=False)
     qualification = Column(String(200), nullable=False)
+    experience_years = Column(Integer, nullable=False, default=0)
+    photo_url = Column(String(500), nullable=True)
     consultation_fee = Column(Float, nullable=False, default=500.0)
+    is_verified = Column(Boolean, nullable=False, default=False, index=True)
+    is_active = Column(Boolean, nullable=False, default=True, index=True)
+    verification_source = Column(String(255), nullable=True)
     availability = Column(JSON, nullable=False, default=dict)
 
     user = relationship("User", back_populates="doctor_profile")
@@ -129,6 +149,7 @@ class Doctor(Base):
     appointments = relationship("Appointment", back_populates="doctor", cascade="all, delete-orphan")
     prescriptions = relationship("Prescription", back_populates="doctor")
     medical_records = relationship("MedicalRecord", back_populates="doctor")
+    admissions = relationship("Admission", back_populates="doctor")
 
     __table_args__ = (
         CheckConstraint("consultation_fee >= 0", name="ck_doctors_fee_non_negative"),
@@ -236,29 +257,106 @@ class Staff(Base):
     department = relationship("Department", back_populates="staff_members")
 
 
+class HospitalWard(Base):
+    __tablename__ = "hospital_wards"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(120), unique=True, index=True, nullable=False)
+    ward_type = Column(String(50), nullable=False, index=True)
+    floor_block = Column(String(100), nullable=False)
+    department_id = Column(Integer, ForeignKey("departments.id", ondelete="SET NULL"), nullable=True, index=True)
+    total_capacity = Column(Integer, nullable=False, default=0)
+    daily_rate = Column(Float, nullable=False, default=1200.0)
+    is_demo_data = Column(Boolean, nullable=False, default=True)
+    source_note = Column(String(255), nullable=True)
+
+    department = relationship("Department", back_populates="wards")
+    beds = relationship("HospitalBed", back_populates="ward")
+    admissions = relationship("Admission", back_populates="ward")
+
+    __table_args__ = (
+        CheckConstraint("daily_rate >= 0", name="ck_wards_daily_rate_non_negative"),
+        CheckConstraint("total_capacity >= 0", name="ck_wards_capacity_non_negative"),
+    )
+
+
 class HospitalBed(Base):
     __tablename__ = "hospital_beds"
 
     id = Column(Integer, primary_key=True, index=True)
     bed_code = Column(String(30), unique=True, index=True, nullable=False)
+    ward_id = Column(Integer, ForeignKey("hospital_wards.id", ondelete="SET NULL"), nullable=True, index=True)
     ward_name = Column(String(100), nullable=False, index=True)
     ward_type = Column(String(50), nullable=False, index=True)
+    bed_category = Column(String(50), nullable=False, default="General Ward", index=True)
     department_id = Column(Integer, ForeignKey("departments.id", ondelete="SET NULL"), nullable=True, index=True)
     floor_wing = Column(String(80), nullable=False)
     daily_rate = Column(Float, nullable=False, default=1200.0)
-    status = Column(String(20), nullable=False, default=BedStatus.AVAILABLE.value, index=True)
+    status = Column(String(25), nullable=False, default=BedStatus.AVAILABLE.value, index=True)
     patient_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
     admitted_at = Column(DateTime(timezone=True), nullable=True)
+    expected_discharge_date = Column(Date, nullable=True)
     notes = Column(Text, nullable=True)
     updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
 
+    ward = relationship("HospitalWard", back_populates="beds")
     department = relationship("Department", back_populates="beds")
     patient = relationship("User", back_populates="assigned_beds", foreign_keys=[patient_id])
+    admissions = relationship("Admission", back_populates="bed")
+    assignments = relationship("BedAssignment", back_populates="bed", cascade="all, delete-orphan")
 
     __table_args__ = (
         CheckConstraint("daily_rate >= 0", name="ck_beds_daily_rate_non_negative"),
         CheckConstraint(
-            "status IN ('Available', 'Occupied', 'Reserved', 'Maintenance')",
+            "status IN ('Available', 'Occupied', 'Reserved', 'Under Maintenance')",
             name="ck_beds_status",
         ),
     )
+
+
+class Admission(Base):
+    __tablename__ = "admissions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    patient_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    doctor_id = Column(Integer, ForeignKey("doctors.id", ondelete="SET NULL"), nullable=True, index=True)
+    bed_id = Column(Integer, ForeignKey("hospital_beds.id", ondelete="SET NULL"), nullable=True, index=True)
+    ward_id = Column(Integer, ForeignKey("hospital_wards.id", ondelete="SET NULL"), nullable=True, index=True)
+    admission_reason = Column(Text, nullable=False)
+    status = Column(String(25), nullable=False, default=AdmissionStatus.ADMITTED.value, index=True)
+    admission_date = Column(DateTime(timezone=True), default=utcnow, nullable=False)
+    expected_discharge_date = Column(Date, nullable=True)
+    discharge_date = Column(DateTime(timezone=True), nullable=True)
+    notes = Column(Text, nullable=True)
+
+    patient = relationship("User", back_populates="admissions", foreign_keys=[patient_id])
+    doctor = relationship("Doctor", back_populates="admissions")
+    bed = relationship("HospitalBed", back_populates="admissions")
+    ward = relationship("HospitalWard", back_populates="admissions")
+    bed_assignments = relationship("BedAssignment", back_populates="admission", cascade="all, delete-orphan")
+
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('Admitted', 'Discharged', 'Transferred')",
+            name="ck_admissions_status",
+        ),
+    )
+
+
+class BedAssignment(Base):
+    __tablename__ = "bed_assignments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    admission_id = Column(Integer, ForeignKey("admissions.id", ondelete="CASCADE"), nullable=False, index=True)
+    bed_id = Column(Integer, ForeignKey("hospital_beds.id", ondelete="CASCADE"), nullable=False, index=True)
+    patient_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    assigned_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    action = Column(String(30), nullable=False)
+    assigned_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
+    released_at = Column(DateTime(timezone=True), nullable=True)
+    notes = Column(Text, nullable=True)
+
+    admission = relationship("Admission", back_populates="bed_assignments")
+    bed = relationship("HospitalBed", back_populates="assignments")
+    patient = relationship("User", foreign_keys=[patient_id])
+    assigned_by = relationship("User", foreign_keys=[assigned_by_id])

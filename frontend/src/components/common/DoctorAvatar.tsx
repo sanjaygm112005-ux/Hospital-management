@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 const PALETTES = [
   { bg: 'from-teal-500 to-sky-700', accent: '#ccfbf1' },
@@ -11,10 +11,12 @@ const PALETTES = [
 export const DoctorAvatar: React.FC<{
   name: string;
   id?: number;
+  photoUrl?: string | null;
   size?: 'sm' | 'md' | 'lg';
-}> = ({ name, id = 1, size = 'md' }) => {
+}> = ({ name, id = 1, photoUrl, size = 'md' }) => {
+  const [imgFailed, setImgFailed] = useState(false);
   const palette = PALETTES[Math.abs(id) % PALETTES.length];
-  const cleanName = name.replace(/^Dr\.\s*/i, '').replace(/\s*\(Demo\)$/i, '');
+  const cleanName = name.replace(/^Dr\.\s*/i, '').replace(/\s*\(Demo.*?\)$/i, '');
   const initials = cleanName
     .split(' ')
     .filter(Boolean)
@@ -28,6 +30,17 @@ export const DoctorAvatar: React.FC<{
       : size === 'sm'
       ? 'w-10 h-10 text-sm rounded-xl'
       : 'w-14 h-14 text-lg rounded-2xl';
+
+  if (photoUrl && !imgFailed) {
+    return (
+      <img
+        src={photoUrl}
+        alt={name}
+        onError={() => setImgFailed(true)}
+        className={`${sizeClass} object-cover border border-slate-200 shadow-md shrink-0`}
+      />
+    );
+  }
 
   return (
     <div

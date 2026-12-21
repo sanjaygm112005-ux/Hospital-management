@@ -2,13 +2,16 @@
 import sys
 from sqlalchemy import text
 
-from app.database import Base, DATABASE_URL, SessionLocal, engine
+from app.database import Base, DATABASE_URL, SessionLocal, engine, ensure_schema_columns
 from app.models import (
+    Admission,
     Appointment,
+    BedAssignment,
     Bill,
     Department,
     Doctor,
     HospitalBed,
+    HospitalWard,
     MedicalRecord,
     Prescription,
     Staff,
@@ -38,6 +41,7 @@ def main() -> int:
 
     print("Creating relational tables and indexes...")
     Base.metadata.create_all(bind=engine)
+    ensure_schema_columns(engine)
 
     db = SessionLocal()
     try:
@@ -52,6 +56,9 @@ def main() -> int:
         print(f"  Bills:         {db.query(Bill).count()}")
         print(f"  Staff:         {db.query(Staff).count()}")
         print(f"  Hospital Beds: {db.query(HospitalBed).count()}")
+        print(f"  Wards:         {db.query(HospitalWard).count()}")
+        print(f"  Admissions:    {db.query(Admission).count()}")
+        print(f"  Assignments:   {db.query(BedAssignment).count()}")
     finally:
         db.close()
 

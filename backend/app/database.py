@@ -1,5 +1,5 @@
 import logging
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import sessionmaker, declarative_base
 
 from app.config import settings
@@ -50,3 +50,53 @@ def get_db():
         yield db
     finally:
         db.close()
+
+
+def ensure_schema_columns(target_engine=None) -> None:
+    """Idempotently add new columns/constraints on existing Neon PostgreSQL or SQLite tables."""
+    eng = target_engine or engine
+    dialect = eng.dialect.name
+
+    with eng.begin() as conn:
+        inspector = inspect(conn)
+        if inspector.has_table("doctors"):
+            doc_cols = {col["name"] for col in inspector.get_columns("doctors")}
+            doc_alters = [
+                ("hospital_name", "VARCHAR(150) NOT NULL DEFAULT 'Bapuji Hospital, Davangere'"),
+                ("experience_years", "INTEGER NOT NULL DEFAULT 0"),
+                ("photo_url", "VARCHAR(500)"),
+                ("is_verified", "BOOLEAN NOT NULL DEFAULT FALSE"),
+                ("is_active", "BOOLEAN NOT NULL DEFAULT TRUE"),
+                ("verification_source", "VARCHAR(255)"),
+            ]
+            for col_name, col_def in doc_alters:
+                if col_name not in doc_cols:
+                    conn.execute(text(f"ALTER TABLE doctors ADD COLUMN {col_name} {col_def}"))
+
+        if inspector.has_table("hospital_beds"):
+            bed_cols = {col["name"] for col in inspector.get_columns("hospital_beds")}
+            bed_alters = [
+                ("ward_id", "INTEGER"),
+                ("bed_category", "VARCHAR(50) NOT NULL DEFAULT 'General Ward'"),
+                ("expected_discharge_date", "DATE"),
+            ]
+            for col_name, col_def in bed_alters:
+                if col_name not in bed_cols:
+                    conn.execute(text(f"ALTER TABLE hospital_beds ADD COLUMN {col_name} {col_def}"))
+
+            if dialect == "postgresql":
+                conn.execute(
+                    text("ALTER TABLE hospital_beds DROP CONSTRAINT IF EXISTS ck_beds_status")
+                )
+            conn.execute(
+                text(
+                    "UPDATE hospital_beds SET status = 'Under Maintenance' WHERE status = 'Maintenance'"
+                )
+            )
+            if dialect == "postgresql":
+                conn.execute(
+                    text(
+                        "ALTER TABLE hospital_beds ADD CONSTRAINT ck_beds_status "
+                        "CHECK (status IN ('Available', 'Occupied', 'Reserved', 'Under Maintenance'))"
+                    )
+                )

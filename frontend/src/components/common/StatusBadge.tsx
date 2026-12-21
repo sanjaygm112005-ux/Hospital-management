@@ -10,7 +10,11 @@ const STATUS_STYLES: Record<string, string> = {
   Available: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   Occupied: 'bg-rose-50 text-rose-700 border-rose-200',
   Reserved: 'bg-amber-50 text-amber-700 border-amber-200',
+  'Under Maintenance': 'bg-slate-100 text-slate-600 border-slate-200',
   Maintenance: 'bg-slate-100 text-slate-600 border-slate-200',
+  Admitted: 'bg-rose-50 text-rose-700 border-rose-200',
+  Discharged: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  Transferred: 'bg-sky-50 text-sky-700 border-sky-200',
 };
 
 export const StatusBadge: React.FC<{ status: string }> = ({ status }) => {

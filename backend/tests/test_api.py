@@ -26,11 +26,17 @@ def test_health_and_public_listings(client):
 
     depts = client.get("/api/departments/")
     assert depts.status_code == 200
-    assert len(depts.json()) == 5
+    assert len(depts.json()) == 6
 
     docs = client.get("/api/doctors/")
     assert docs.status_code == 200
-    assert len(docs.json()) == 5
+    assert len(docs.json()) == 7
+
+    # Unverified doctor masks consultation_fee and availability slots for public viewers
+    pending_doc = next(d for d in docs.json() if not d["is_verified"])
+    assert pending_doc["consultation_fee"] is None
+    assert pending_doc["availability"]["slots"] == []
+    assert pending_doc["hospital_name"] == "Bapuji Hospital, Davangere"
 
 
 def test_patient_registration_and_login(client):
@@ -92,7 +98,8 @@ def test_appointment_booking_double_booking_and_cancellation(client):
     patient2_token = _login(client, "patient2@medicare.demo", "Patient@123")
 
     doctors = client.get("/api/doctors/").json()
-    doctor_id = doctors[0]["id"]
+    verified_doc = next(d for d in doctors if d["is_verified"])
+    doctor_id = verified_doc["id"]
     target_date = _next_monday()
 
     # Check availability
@@ -172,27 +179,27 @@ def test_appointment_booking_double_booking_and_cancellation(client):
 
 def test_role_based_access_and_doctor_workflow(client):
     patient_token = _login(client, "patient1@medicare.demo", "Patient@123")
-    doctor_token = _login(client, "aarav.sharma@medicare.demo", "Doctor@123")
-    other_doctor_token = _login(client, "priya.nair@medicare.demo", "Doctor@123")
+    doctor_token = _login(client, "medicine.hod@bapuji.demo", "Doctor@123")
+    other_doctor_token = _login(client, "surgery.hod@bapuji.demo", "Doctor@123")
 
-    # Patient cannot access admin stats or doctor availability endpoint
+    # Patient cannot access admin stats or staff endpoint
     assert client.get("/api/admin/stats", headers=_auth_headers(patient_token)).status_code == 403
     assert client.get("/api/staff/", headers=_auth_headers(patient_token)).status_code == 403
 
-    # Patient books appointment with Dr. Aarav (doctor 1)
+    # Patient books appointment with Dr. Harisha E. J. (General Medicine HOD)
     doctors = client.get("/api/doctors/").json()
-    aarav = next(d for d in doctors if d["email"] == "aarav.sharma@medicare.demo")
+    hod_med = next(d for d in doctors if d["email"] == "medicine.hod@bapuji.demo")
     target_date = _next_monday()
-    slot = aarav["availability"]["slots"][1]
+    slot = hod_med["availability"]["slots"][1]
 
     appt = client.post(
         "/api/appointments/",
         headers=_auth_headers(patient_token),
         json={
-            "doctor_id": aarav["id"],
+            "doctor_id": hod_med["id"],
             "appointment_date": target_date,
             "time_slot": slot,
-            "reason": "Demo ECG follow up",
+            "reason": "Demo outpatient wellness checkup",
         },
     ).json()
 
@@ -278,9 +285,11 @@ def test_admin_management_and_reports(client):
 
     stats = client.get("/api/admin/stats", headers=headers)
     assert stats.status_code == 200
-    assert stats.json()["counts"]["doctors"] == 5
-    assert stats.json()["counts"]["patients"] == 10
-    assert stats.json()["counts"]["departments"] == 5
+    assert stats.json()["counts"]["doctors"] == 7
+    assert stats.json()["counts"]["verified_doctors"] == 6
+    assert stats.json()["counts"]["patients"] == 6
+    assert stats.json()["counts"]["departments"] == 6
+    assert stats.json()["counts"]["beds_total"] == 20
 
     # Create department
     dept = client.post(
@@ -291,31 +300,63 @@ def test_admin_management_and_reports(client):
     assert dept.status_code == 201
     dept_id = dept.json()["id"]
 
-    # Create doctor in new department
+    # Create unverified doctor -> verify -> deactivate -> reactivate
     new_doc = client.post(
         "/api/doctors/",
         headers=headers,
         json={
-            "name": "Dr. Kavita Sen (Demo)",
-            "email": "kavita.sen@medicare.demo",
+            "name": "Demo Faculty Test Profile",
+            "email": "ophth.demo@bapuji.demo",
             "password": "Doctor@123",
-            "phone": "+91-98100-99999",
+            "phone": "+91-8192-253850",
             "department_id": dept_id,
-            "specialization": "Ophthalmologist",
-            "qualification": "MS (Ophthalmology)",
-            "consultation_fee": 900.0,
+            "hospital_name": "Bapuji Hospital, Davangere",
+            "specialization": "Ophthalmology Consultant (Demo)",
+            "qualification": "DEMO DATA",
+            "experience_years": 5,
+            "consultation_fee": 300.0,
+            "is_verified": False,
         },
     )
     assert new_doc.status_code == 201, new_doc.text
+    doc_id = new_doc.json()["id"]
+
+    # Unverified doctor slots blocked from public availability & booking
+    assert client.get(f"/api/doctors/{doc_id}/availability?target_date={_next_monday()}").status_code == 400
+
+    verified = client.patch(
+        f"/api/doctors/{doc_id}/verify",
+        headers=headers,
+        json={"is_verified": True, "verification_source": "Verified by Admin"},
+    )
+    assert verified.status_code == 200
+    assert verified.json()["is_verified"] is True
+    assert client.get(f"/api/doctors/{doc_id}/availability?target_date={_next_monday()}").status_code == 200
+
+    deactivated = client.patch(
+        f"/api/doctors/{doc_id}/status",
+        headers=headers,
+        json={"is_active": False},
+    )
+    assert deactivated.status_code == 200
+    assert deactivated.json()["is_active"] is False
+    assert client.get(f"/api/doctors/{doc_id}").status_code == 404
+
+    reactivated = client.patch(
+        f"/api/doctors/{doc_id}/status",
+        headers=headers,
+        json={"is_active": True},
+    )
+    assert reactivated.status_code == 200
 
     # Create staff member
     staff = client.post(
         "/api/staff/",
         headers=headers,
         json={
-            "name": "Amitabh Roy (Demo)",
-            "email": "amitabh.staff@medicare.demo",
-            "designation": "Optometry Technician",
+            "name": "Demo Nursing Staff",
+            "email": "nurse.demo@bapuji.demo",
+            "designation": "Ward Nurse",
             "department_id": dept_id,
         },
     )
@@ -324,7 +365,7 @@ def test_admin_management_and_reports(client):
     # Reports summary & CSV export
     report = client.get("/api/reports/summary", headers=headers)
     assert report.status_code == 200
-    assert len(report.json()["department_breakdown"]) == 6
+    assert len(report.json()["department_breakdown"]) == 7
 
     csv_res = client.get("/api/reports/export/appointments.csv", headers=headers)
     assert csv_res.status_code == 200
@@ -364,16 +405,23 @@ def test_pharmacy_formulary_lookup(client):
 
 
 def test_hospital_beds_and_ward_allocation(client):
-    # Public endpoints work without login and redact patient PII
+    # Public endpoints work without login, include demo disclaimer, and redact patient PII
     summary = client.get("/api/beds/summary")
     assert summary.status_code == 200, summary.text
-    assert summary.json()["total_beds"] == 15
-    assert summary.json()["available_beds"] >= 9
+    sum_data = summary.json()
+    assert sum_data["is_demo_data"] is True
+    assert "Bapuji Hospital" in sum_data["hospital_name"]
+    assert sum_data["total_beds"] == 20
+    assert sum_data["icu_total"] == 4
+    assert sum_data["general_ward_total"] == 6
+    assert sum_data["private_room_total"] == 3
+    assert sum_data["semi_private_room_total"] == 4
+    assert sum_data["emergency_total"] == 3
 
     public_beds = client.get("/api/beds/")
     assert public_beds.status_code == 200
     beds_list = public_beds.json()
-    assert len(beds_list) == 15
+    assert len(beds_list) == 20
     assert all(b["patient_name"] is None for b in beds_list)
 
     # Patients cannot create or assign beds
@@ -384,46 +432,74 @@ def test_hospital_beds_and_ward_allocation(client):
             headers=_auth_headers(patient_token),
             json={
                 "bed_code": "ICU-999",
-                "ward_name": "Test Ward",
+                "ward_name": "Intensive Care Unit (ICU)",
                 "ward_type": "ICU",
-                "floor_wing": "Wing A",
-                "daily_rate": 4000,
+                "bed_category": "ICU",
+                "floor_wing": "Main Block",
+                "daily_rate": 4500,
             },
         ).status_code
         == 403
     )
 
-    # Admin creates a new bed and assigns it to Patient 1
+    # Admin creates two beds, admits patient1, transfers patient1, and discharges
     admin_token = _login(client, "admin@medicare.demo", "Admin@123")
-    doctor_token = _login(client, "aarav.sharma@medicare.demo", "Doctor@123")
+    doctor_token = _login(client, "medicine.hod@bapuji.demo", "Doctor@123")
 
     created_bed = client.post(
         "/api/beds/",
         headers=_auth_headers(admin_token),
         json={
-            "bed_code": "CCU-299",
-            "ward_name": "Cardiac Care Unit (CCU)",
-            "ward_type": "Cardiac",
-            "floor_wing": "Wing A • Floor 2",
+            "bed_code": "PVT-901",
+            "ward_name": "Private Room Ward",
+            "ward_type": "Private Room",
+            "bed_category": "Private Room",
+            "floor_wing": "Special Ward Block • Floor 2",
             "daily_rate": 3200.0,
-            "notes": "Demo spare step-down bed",
+            "notes": "[DEMO DATA] Spare private room",
         },
     )
     assert created_bed.status_code == 201, created_bed.text
     bed_id = created_bed.json()["id"]
 
+    spare_bed = client.post(
+        "/api/beds/",
+        headers=_auth_headers(admin_token),
+        json={
+            "bed_code": "SEM-902",
+            "ward_name": "Semi-Private Room Ward",
+            "ward_type": "Semi-Private Room",
+            "bed_category": "Semi-Private Room",
+            "floor_wing": "Special Ward Block • Floor 1",
+            "daily_rate": 1800.0,
+        },
+    )
+    assert spare_bed.status_code == 201
+    spare_bed_id = spare_bed.json()["id"]
+
     me_p1 = client.get("/api/auth/me", headers=_auth_headers(patient_token)).json()
     patient_id = me_p1["id"]
 
-    # Doctor assigns bed to Patient 1
+    # Admin/Doctor admits patient1 to PVT-901
     assign = client.patch(
         f"/api/beds/{bed_id}/assign",
-        headers=_auth_headers(doctor_token),
-        json={"status": "Occupied", "patient_id": patient_id, "notes": "Overnight observation"},
+        headers=_auth_headers(admin_token),
+        json={
+            "status": "Occupied",
+            "patient_id": patient_id,
+            "admission_reason": "Demo observation admission",
+            "expected_discharge_date": _next_monday(),
+            "notes": "Monitoring vitals",
+        },
     )
     assert assign.status_code == 200, assign.text
     assert assign.json()["status"] == "Occupied"
     assert assign.json()["patient_name"] == me_p1["name"]
+
+    # Patient sees their own admission record via role-based /admissions
+    my_adm = client.get("/api/beds/admissions", headers=_auth_headers(patient_token))
+    assert my_adm.status_code == 200
+    assert any(a["bed_code"] == "PVT-901" and a["status"] == "Admitted" for a in my_adm.json())
 
     # Double-assigning an occupied bed to another patient returns 409 Conflict
     patients = client.get("/api/patients/", headers=_auth_headers(admin_token)).json()
@@ -435,8 +511,24 @@ def test_hospital_beds_and_ward_allocation(client):
     )
     assert conflict.status_code == 409
 
-    # Maintenance bed cannot be assigned directly
-    maint_bed = next(b for b in beds_list if b["status"] == "Maintenance")
+    # Transfer patient1 from PVT-901 to SEM-902
+    transfer = client.post(
+        "/api/beds/transfer",
+        headers=_auth_headers(admin_token),
+        json={"from_bed_id": bed_id, "to_bed_id": spare_bed_id, "notes": "Step-down transfer"},
+    )
+    assert transfer.status_code == 200, transfer.text
+    assert transfer.json()["bed_code"] == "SEM-902"
+    assert transfer.json()["status"] == "Occupied"
+
+    # Old bed PVT-901 automatically became Available
+    all_after_transfer = client.get("/api/beds/", headers=_auth_headers(admin_token)).json()
+    old_bed_state = next(b for b in all_after_transfer if b["id"] == bed_id)
+    assert old_bed_state["status"] == "Available"
+    assert old_bed_state["patient_id"] is None
+
+    # Under Maintenance bed cannot be assigned directly
+    maint_bed = next(b for b in beds_list if b["status"] == "Under Maintenance")
     maint_err = client.patch(
         f"/api/beds/{maint_bed['id']}/assign",
         headers=_auth_headers(admin_token),
@@ -444,15 +536,24 @@ def test_hospital_beds_and_ward_allocation(client):
     )
     assert maint_err.status_code == 400
 
-    # Discharge bed back to Available, then delete it
-    release = client.patch(
-        f"/api/beds/{bed_id}/assign",
-        headers=_auth_headers(doctor_token),
-        json={"status": "Available"},
-    )
-    assert release.status_code == 200
-    assert release.json()["status"] == "Available"
-    assert release.json()["patient_id"] is None
+    # Discharge SEM-902 -> automatically marks bed Available and closes admission
+    discharge = client.post(f"/api/beds/{spare_bed_id}/discharge", headers=_auth_headers(doctor_token))
+    assert discharge.status_code == 200
+    assert discharge.json()["status"] == "Available"
+    assert discharge.json()["patient_id"] is None
 
-    deleted = client.delete(f"/api/beds/{bed_id}", headers=_auth_headers(admin_token))
-    assert deleted.status_code == 204
+    # Admin bed occupancy report & ward capacity update
+    report = client.get("/api/beds/report", headers=_auth_headers(admin_token))
+    assert report.status_code == 200
+    assert report.json()["is_demo_data"] is True
+
+    wards = client.get("/api/beds/wards").json()
+    ward_upd = client.patch(
+        f"/api/beds/wards/{wards[0]['id']}",
+        headers=_auth_headers(admin_token),
+        json={"total_capacity": wards[0]["total_capacity"] + 1},
+    )
+    assert ward_upd.status_code == 200
+
+    assert client.delete(f"/api/beds/{bed_id}", headers=_auth_headers(admin_token)).status_code == 204
+    assert client.delete(f"/api/beds/{spare_bed_id}", headers=_auth_headers(admin_token)).status_code == 204

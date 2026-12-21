@@ -1,6 +1,6 @@
-# MediCare — Hospital Management System (SEPM Academic Project)
+# MediCare — Bapuji Hospital, Davangere HMS (SEPM Academic Project)
 
-> **Academic & Demonstration Disclaimer:** MediCare is a Software Engineering and Project Management (SEPM) academic project. All seeded patients, doctors, staff, prescriptions, medical records, and billing entries are **fictional demonstration data**. This software does not provide real medical diagnosis, clinical decision support, or treatment recommendations.
+> **Academic & Data Accuracy Notice:** MediCare is a Software Engineering and Project Management (SEPM) academic project tailored exclusively for **Bapuji Hospital, Davangere, Karnataka** (attached to J.J.M. Medical College). This application is **not connected to Bapuji Hospital's live clinical systems**. Institutional details and faculty names reference `jjmmc.org`; all patient accounts, appointments, OPD fees, prescriptions, bills, and inpatient bed availability counts are clearly labeled **DEMO DATA**.
 
 ---
 
@@ -255,13 +255,16 @@ erDiagram
 
 - **`users`**: `id`, `name`, `email` (unique, indexed), `hashed_password`, `phone`, `role` (`patient|doctor|admin`), `created_at`
 - **`departments`**: `id`, `name` (unique), `description`
-- **`doctors`**: `id`, `user_id` (FK → `users.id`, unique), `department_id` (FK → `departments.id`), `specialization`, `qualification`, `consultation_fee`, `availability` (JSON)
+- **`doctors`**: `id`, `user_id` (FK → `users.id`, unique), `department_id` (FK → `departments.id`), `hospital_name`, `specialization`, `qualification`, `experience_years`, `photo_url`, `consultation_fee`, `is_verified`, `is_active`, `verification_source`, `availability` (JSON)
 - **`appointments`**: `id`, `patient_id` (FK → `users.id`), `doctor_id` (FK → `doctors.id`), `appointment_date`, `time_slot`, `reason`, `status`, `created_at` + partial unique index preventing active double-booking
 - **`prescriptions`**: `id`, `appointment_id` (FK → `appointments.id`), `doctor_id` (FK → `doctors.id`), `patient_id` (FK → `users.id`), `diagnosis`, `medicines` (JSON), `instructions`, `created_at`
 - **`medical_records`**: `id`, `patient_id` (FK → `users.id`), `doctor_id` (FK → `doctors.id`), `record_title`, `record_description`, `created_at`
 - **`bills`**: `id`, `patient_id` (FK → `users.id`), `appointment_id` (FK → `appointments.id`, unique), `amount`, `payment_status`, `payment_method`, `created_at`
 - **`staff`**: `id`, `name`, `email` (unique), `designation`, `department_id` (FK → `departments.id`)
-- **`hospital_beds`**: `id`, `bed_code` (unique), `ward_name`, `ward_type`, `department_id` (FK → `departments.id`), `floor_wing`, `daily_rate`, `status` (`Available|Occupied|Reserved|Maintenance`), `patient_id` (FK → `users.id`), `admitted_at`, `notes`, `updated_at`
+- **`hospital_wards`**: `id`, `name`, `ward_type`, `floor_block`, `department_id` (FK → `departments.id`), `total_capacity`, `daily_rate`, `is_demo_data`, `source_note`
+- **`hospital_beds`**: `id`, `bed_code` (unique), `ward_id` (FK → `hospital_wards.id`), `ward_name`, `ward_type`, `bed_category`, `department_id` (FK → `departments.id`), `floor_wing`, `daily_rate`, `status` (`Available|Occupied|Reserved|Under Maintenance`), `patient_id` (FK → `users.id`), `admitted_at`, `expected_discharge_date`, `notes`, `updated_at`
+- **`admissions`**: `id`, `patient_id` (FK → `users.id`), `doctor_id` (FK → `doctors.id`), `bed_id` (FK → `hospital_beds.id`), `ward_id` (FK → `hospital_wards.id`), `admission_reason`, `status` (`Admitted|Discharged|Transferred`), `admission_date`, `expected_discharge_date`, `discharge_date`, `notes`
+- **`bed_assignments`**: `id`, `admission_id` (FK → `admissions.id`), `bed_id` (FK → `hospital_beds.id`), `patient_id` (FK → `users.id`), `assigned_by_id` (FK → `users.id`), `action`, `assigned_at`, `released_at`, `notes`
 
 ---
 
@@ -274,7 +277,7 @@ Once the backend is running, interactive OpenAPI (Swagger) documentation is avai
 ### Key Endpoints
 - **Auth (`/api/auth`):** `POST /register`, `POST /login`, `GET /me`, `PUT /me`
 - **Departments (`/api/departments`):** `GET /`, `GET /{id}`, `POST /` (Admin), `PUT /{id}` (Admin), `DELETE /{id}` (Admin)
-- **Doctors (`/api/doctors`):** `GET /`, `GET /{id}`, `GET /{id}/availability?target_date=YYYY-MM-DD`, `GET /me` (Doctor), `PUT /me/availability` (Doctor), `POST /` (Admin), `PUT /{id}` (Admin), `DELETE /{id}` (Admin)
+- **Doctors (`/api/doctors`):** `GET /`, `GET /{id}`, `GET /{id}/availability?target_date=YYYY-MM-DD`, `GET /me` (Doctor), `PUT /me/availability` (Doctor), `POST /` (Admin), `PUT /{id}` (Admin), `PATCH /{id}/verify` (Admin), `PATCH /{id}/status` (Admin), `DELETE /{id}` (Admin)
 - **Patients (`/api/patients`):** `GET /` (Admin/Doctor-scoped), `GET /{id}`, `PUT /{id}`, `DELETE /{id}` (Admin)
 - **Appointments (`/api/appointments`):** `GET /`, `POST /`, `GET /{id}`, `PATCH /{id}/status`, `PATCH /{id}/reschedule`, `DELETE /{id}` (Admin)
 - **Prescriptions (`/api/prescriptions`):** `GET /`, `POST /` (Doctor), `GET /{id}`
@@ -282,7 +285,7 @@ Once the backend is running, interactive OpenAPI (Swagger) documentation is avai
 - **Medical Records (`/api/medical-records`):** `GET /`, `POST /` (Doctor), `GET /{id}`
 - **Billing (`/api/billing`):** `GET /`, `POST /{id}/pay`, `PUT /{id}` (Admin)
 - **Staff (`/api/staff`):** `GET /`, `POST /`, `PUT /{id}`, `DELETE /{id}` (Admin)
-- **Hospital Beds & Wards (`/api/beds`):** `GET /summary` (Public), `GET /` (PII-redacted publicly, full details for Doctor/Admin), `POST /` (Admin), `PATCH /{id}/assign` (Doctor/Admin), `DELETE /{id}` (Admin)
+- **Hospital Beds & Wards (`/api/beds`):** `GET /summary` (Public DEMO), `GET /wards`, `PATCH /wards/{id}` (Admin), `GET /admissions` (Role-scoped), `GET /report` (Admin), `GET /`, `POST /` (Admin), `PATCH /{id}/assign` (Doctor/Admin), `POST /transfer` (Doctor/Admin), `POST /{id}/discharge` (Doctor/Admin), `DELETE /{id}` (Admin)
 - **Admin & Reports (`/api/admin`, `/api/reports`):** `GET /api/admin/stats`, `GET /api/reports/summary`, `GET /api/reports/export/appointments.csv`
 
 ---
@@ -347,7 +350,7 @@ All accounts below are fictional demonstration profiles seeded for SEPM evaluati
 | Role | Email | Password |
 | :--- | :--- | :--- |
 | **Admin** | `admin@medicare.demo` | `Admin@123` |
-| **Doctor (Cardiology)** | `aarav.sharma@medicare.demo` | `Doctor@123` |
-| **Doctor (Neurology)** | `priya.nair@medicare.demo` | `Doctor@123` |
+| **Doctor (General Medicine HOD)** | `medicine.hod@bapuji.demo` | `Doctor@123` |
+| **Doctor (General Surgery HOD)** | `surgery.hod@bapuji.demo` | `Doctor@123` |
 | **Patient #1** | `patient1@medicare.demo` | `Patient@123` |
 | **Patient #2** | `patient2@medicare.demo` | `Patient@123` |

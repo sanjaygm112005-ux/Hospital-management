@@ -17,10 +17,15 @@ from app.models import (
 
 def get_doctor_available_slots(db: Session, doctor_id: int, target_date: date) -> Dict:
     doctor = db.query(Doctor).filter(Doctor.id == doctor_id).first()
-    if not doctor:
+    if not doctor or not doctor.is_active:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Doctor not found",
+        )
+    if not doctor.is_verified:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Doctor profile is pending verification. Schedule and consultation fee are hidden until verified.",
         )
 
     weekday = target_date.strftime("%A")
@@ -97,10 +102,15 @@ def book_appointment(
         )
 
     doctor = db.query(Doctor).filter(Doctor.id == doctor_id).first()
-    if not doctor:
+    if not doctor or not doctor.is_active:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Doctor not found",
+            detail="Doctor not found or inactive",
+        )
+    if not doctor.is_verified:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Bookings are disabled until this doctor profile is verified by Administration",
         )
 
     _validate_doctor_schedule_slot(doctor, appointment_date, time_slot)

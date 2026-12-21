@@ -38,9 +38,15 @@ export interface Doctor {
   phone: string | null;
   department_id: number | null;
   department_name: string | null;
+  hospital_name: string;
   specialization: string;
   qualification: string;
-  consultation_fee: number;
+  experience_years: number;
+  photo_url: string | null;
+  consultation_fee: number | null;
+  is_verified: boolean;
+  is_active: boolean;
+  verification_source: string | null;
   availability: DoctorAvailability;
 }
 
@@ -135,6 +141,7 @@ export interface AdminStats {
   counts: {
     patients: number;
     doctors: number;
+    verified_doctors?: number;
     departments: number;
     staff: number;
     appointments: number;
@@ -142,6 +149,10 @@ export interface AdminStats {
     beds_total?: number;
     beds_available?: number;
     beds_occupied?: number;
+    beds_reserved?: number;
+    beds_maintenance?: number;
+    icu_available?: number;
+    current_admissions?: number;
   };
   appointments_by_status: Record<string, number>;
   revenue: {
@@ -193,13 +204,27 @@ export interface FormularyResponse {
   items: FormularyItem[];
 }
 
-export type BedStatus = 'Available' | 'Occupied' | 'Reserved' | 'Maintenance';
+export type BedStatus = 'Available' | 'Occupied' | 'Reserved' | 'Under Maintenance';
+
+export interface HospitalWard {
+  id: number;
+  name: string;
+  ward_type: string;
+  floor_block: string;
+  department_id: number | null;
+  total_capacity: number;
+  daily_rate: number;
+  is_demo_data: boolean;
+  source_note: string | null;
+}
 
 export interface HospitalBed {
   id: number;
   bed_code: string;
+  ward_id: number | null;
   ward_name: string;
   ward_type: string;
+  bed_category: string;
   department_id: number | null;
   department_name: string | null;
   floor_wing: string;
@@ -208,15 +233,45 @@ export interface HospitalBed {
   patient_id: number | null;
   patient_name: string | null;
   admitted_at: string | null;
+  expected_discharge_date: string | null;
   notes: string | null;
   updated_at: string;
 }
 
+export interface AdmissionRecord {
+  id: number;
+  patient_id: number;
+  patient_name: string;
+  doctor_id: number | null;
+  doctor_name: string | null;
+  bed_id: number | null;
+  bed_code: string | null;
+  ward_name: string | null;
+  bed_category: string | null;
+  admission_reason: string;
+  status: string;
+  admission_date: string;
+  expected_discharge_date: string | null;
+  discharge_date: string | null;
+  notes: string | null;
+}
+
 export interface WardSummary {
+  ward_id: number | null;
   ward_name: string;
   ward_type: string;
   floor_wing: string;
   daily_rate: number;
+  configured_capacity: number;
+  total: number;
+  available: number;
+  occupied: number;
+  reserved: number;
+  maintenance: number;
+}
+
+export interface CategoryBreakdown {
+  category: string;
   total: number;
   available: number;
   occupied: number;
@@ -225,11 +280,32 @@ export interface WardSummary {
 }
 
 export interface BedsSummary {
+  hospital_name: string;
+  is_demo_data: boolean;
+  demo_notice: string;
+  official_reference_note: string;
   total_beds: number;
   available_beds: number;
   occupied_beds: number;
   reserved_beds: number;
   maintenance_beds: number;
+  icu_total: number;
+  icu_available: number;
+  general_ward_total: number;
+  private_room_total: number;
+  semi_private_room_total: number;
+  emergency_total: number;
+  current_admissions: number;
   occupancy_rate: number;
+  categories: CategoryBreakdown[];
   wards: WardSummary[];
+}
+
+export interface BedOccupancyReport {
+  hospital_name: string;
+  is_demo_data: boolean;
+  demo_notice: string;
+  summary: BedsSummary;
+  estimated_daily_inpatient_revenue: number;
+  recent_admissions: AdmissionRecord[];
 }

@@ -1,16 +1,27 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Baby, Bone, Brain, HeartPulse, Sparkles, Stethoscope } from 'lucide-react';
+import {
+  Activity,
+  ArrowRight,
+  Baby,
+  Bone,
+  HeartPulse,
+  Scissors,
+  Sparkles,
+  Stethoscope,
+} from 'lucide-react';
 import { apiClient, getApiErrorMessage } from '../../api/client';
 import type { Department } from '../../types';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 
 const DEPT_ICONS: Record<string, React.ReactNode> = {
-  Cardiology: <HeartPulse className="w-7 h-7 text-rose-600" />,
-  Neurology: <Brain className="w-7 h-7 text-sky-700" />,
-  Orthopedics: <Bone className="w-7 h-7 text-amber-600" />,
-  Pediatrics: <Baby className="w-7 h-7 text-teal-600" />,
+  'General Medicine': <Stethoscope className="w-7 h-7 text-teal-600" />,
+  'General Surgery': <Scissors className="w-7 h-7 text-sky-700" />,
+  Paediatrics: <Baby className="w-7 h-7 text-emerald-600" />,
+  Orthopaedics: <Bone className="w-7 h-7 text-amber-600" />,
   Dermatology: <Sparkles className="w-7 h-7 text-indigo-600" />,
+  'Emergency & Trauma Medicine': <Activity className="w-7 h-7 text-rose-600" />,
+  Cardiology: <HeartPulse className="w-7 h-7 text-rose-600" />,
 };
 
 export const DepartmentsPage: React.FC = () => {
@@ -35,9 +46,11 @@ export const DepartmentsPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
       <div>
-        <h1 className="text-3xl font-extrabold text-slate-900">Medical Departments</h1>
+        <h1 className="text-3xl font-extrabold text-slate-900">
+          Bapuji Hospital Clinical Departments
+        </h1>
         <p className="text-slate-600 mt-2">
-          Explore our specialized clinical units and connect with the right specialist.
+          Specialized departments at Bapuji Hospital, Davangere (J.J.M. Medical College teaching hospital).
         </p>
       </div>
 

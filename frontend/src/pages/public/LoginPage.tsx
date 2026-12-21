@@ -13,7 +13,7 @@ const DEMO_ACCOUNTS = [
   },
   {
     label: 'Demo Doctor',
-    email: 'aarav.sharma@medicare.demo',
+    email: 'medicine.hod@bapuji.demo',
     password: 'Doctor@123',
     badge: 'Doctor Role',
   },

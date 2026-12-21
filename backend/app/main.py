@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.database import Base, SessionLocal, engine
+from app.database import Base, SessionLocal, engine, ensure_schema_columns
 from app.routes import (
     admin,
     appointments,
@@ -25,6 +25,7 @@ from app.services.seed_service import seed_demo_data
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     Base.metadata.create_all(bind=engine)
+    ensure_schema_columns(engine)
     if settings.SEED_DEMO_DATA:
         db = SessionLocal()
         try:
@@ -37,7 +38,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
-    description="MediCare Hospital Management System REST API (SEPM Academic Project)",
+    description="Bapuji Hospital, Davangere — MediCare Hospital Management System REST API (SEPM Academic Project)",
     lifespan=lifespan,
 )
 

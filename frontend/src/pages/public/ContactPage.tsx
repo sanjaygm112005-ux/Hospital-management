@@ -20,9 +20,9 @@ export const ContactPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
       <div>
-        <h1 className="text-3xl font-extrabold text-slate-900">Contact MediCare</h1>
+        <h1 className="text-3xl font-extrabold text-slate-900">Contact Bapuji Hospital, Davangere</h1>
         <p className="text-slate-600 mt-2">
-          Reach our academic demonstration helpdesk, appointment desk, or campus reception.
+          Official institutional reference details from J.J.M. Medical College (jjmmc.org) alongside our academic demonstration helpdesk form.
         </p>
       </div>
 
@@ -31,23 +31,23 @@ export const ContactPage: React.FC = () => {
           {[
             {
               icon: <MapPin className="w-5 h-5 text-teal-600" />,
-              title: 'Hospital Campus (Demo)',
-              detail: '101 Health Innovation Avenue, Academic Tech Park, Bengaluru 560001',
+              title: 'Hospital Campus (Official Reference)',
+              detail: "JJM Medical College Campus, M.C.C. 'B' Block / P.J. Extension, Bapuji Hospital, Davangere - 577004, Karnataka",
             },
             {
               icon: <Phone className="w-5 h-5 text-sky-700" />,
-              title: 'Appointment Helpdesk (Demo)',
-              detail: '+91-800-000-1234 • Toll-Free Simulation Desk',
+              title: 'Institutional Switchboard (jjmmc.org)',
+              detail: '+91-8192-253850 to 253858 • Toll-Free: 1800-425-99099',
             },
             {
               icon: <Mail className="w-5 h-5 text-blue-900" />,
-              title: 'Support Email',
-              detail: 'support@medicare.demo',
+              title: 'Official Institutional Portal',
+              detail: 'https://www.jjmmc.org (Academic demo form below is local only)',
             },
             {
               icon: <Clock className="w-5 h-5 text-teal-600" />,
-              title: 'Outpatient Hours',
-              detail: 'Monday – Saturday: 09:00 AM – 05:00 PM',
+              title: 'Casualty & Emergency',
+              detail: '24/7 Emergency & Casualty Services • Demo OPD Slots: Mon–Sat',
             },
           ].map((card) => (
             <div

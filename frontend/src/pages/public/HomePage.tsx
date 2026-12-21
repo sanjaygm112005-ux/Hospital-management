@@ -50,16 +50,16 @@ export const HomePage: React.FC = () => {
           <div className="lg:col-span-7 space-y-6 animate-fade-up">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold">
               <HeartPulse className="w-4 h-4 text-teal-600" />
-              MediCare Digital Hospital • Powered by Neon PostgreSQL
+              Bapuji Hospital, Davangere • SEPM Academic Demo
             </div>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.08]">
-              Precision Healthcare,{' '}
+              Bapuji Hospital, Davangere{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-sky-700">
-                Seamlessly Connected.
+                Digital Care Portal.
               </span>
             </h1>
             <p className="text-lg text-slate-600 max-w-2xl leading-relaxed">
-              Experience a unified clinical platform connecting Patients, Doctors, and Hospital Administrators with live slot-locked scheduling, digital prescriptions, consultation records, and automated billing.
+              Academic Hospital Management portal tailored for Bapuji Hospital, Davangere, Karnataka — connecting OPD Appointments, Verified Faculty Directory, Inpatient Ward &amp; Bed Management (Demo), and Billing.
             </p>
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
               <Link
@@ -73,18 +73,26 @@ export const HomePage: React.FC = () => {
                 to="/doctors"
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-semibold border border-slate-300 transition-colors"
               >
-                Explore Doctors
+                Doctors Directory
                 <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/beds"
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 font-semibold border border-sky-200 transition-colors"
+              >
+                Bed Facility (Demo)
               </Link>
             </div>
             <div className="grid grid-cols-3 gap-4 pt-4 max-w-lg">
               <div className="bg-white/95 rounded-2xl p-3.5 border border-slate-200/80 shadow-xs">
-                <p className="text-2xl font-extrabold text-sky-900">{departments.length || 5}</p>
-                <p className="text-xs text-slate-500 font-medium">Specialty Units</p>
+                <p className="text-2xl font-extrabold text-sky-900">{departments.length || 6}</p>
+                <p className="text-xs text-slate-500 font-medium">Bapuji Units</p>
               </div>
               <div className="bg-white/95 rounded-2xl p-3.5 border border-slate-200/80 shadow-xs">
-                <p className="text-2xl font-extrabold text-teal-700">{doctors.length || 5}</p>
-                <p className="text-xs text-slate-500 font-medium">Live Specialists</p>
+                <p className="text-2xl font-extrabold text-teal-700">
+                  {doctors.filter((d) => d.is_verified).length || 6}
+                </p>
+                <p className="text-xs text-slate-500 font-medium">Verified Faculty</p>
               </div>
               <div className="bg-white/95 rounded-2xl p-3.5 border border-slate-200/80 shadow-xs">
                 <p className="text-2xl font-extrabold text-sky-900">0</p>
@@ -326,7 +334,7 @@ export const HomePage: React.FC = () => {
             >
               <div>
                 <div className="flex items-center gap-3.5 mb-4">
-                  <DoctorAvatar name={doc.name} id={doc.id} size="md" />
+                  <DoctorAvatar name={doc.name} id={doc.id} photoUrl={doc.photo_url} size="md" />
                   <div className="min-w-0">
                     <h3 className="font-bold text-slate-900 text-sm truncate">{doc.name}</h3>
                     <p className="text-xs text-teal-700 font-semibold truncate">
@@ -338,12 +346,18 @@ export const HomePage: React.FC = () => {
                 <p className="text-xs text-slate-500 mt-1">{doc.qualification}</p>
               </div>
               <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
-                <span className="text-sm font-bold text-slate-900">₹{doc.consultation_fee}</span>
+                {doc.is_verified && doc.consultation_fee !== null ? (
+                  <span className="text-sm font-bold text-slate-900">₹{doc.consultation_fee}</span>
+                ) : (
+                  <span className="text-[11px] font-semibold text-amber-700">
+                    Verification Pending
+                  </span>
+                )}
                 <Link
                   to={`/doctors/${doc.id}`}
                   className="text-xs font-semibold text-sky-700 hover:text-teal-700"
                 >
-                  View & Book →
+                  {doc.is_verified ? 'View & Book →' : 'View Profile →'}
                 </Link>
               </div>
             </div>

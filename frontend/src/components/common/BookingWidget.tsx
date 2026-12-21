@@ -70,11 +70,12 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
     void fetchInitial();
   }, [initialDoctorId]);
 
+  const verifiedDoctors = doctors.filter((d) => d.is_verified && d.is_active);
   const filteredDoctors = selectedDepartmentId
-    ? doctors.filter((d) => d.department_id === Number(selectedDepartmentId))
-    : doctors;
+    ? verifiedDoctors.filter((d) => d.department_id === Number(selectedDepartmentId))
+    : verifiedDoctors;
 
-  const selectedDoctor = doctors.find((d) => d.id === Number(selectedDoctorId)) || null;
+  const selectedDoctor = verifiedDoctors.find((d) => d.id === Number(selectedDoctorId)) || null;
 
   useEffect(() => {
     if (!selectedDoctorId || !appointmentDate) {
@@ -271,9 +272,9 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
             className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
           >
             <option value="">Choose a specialist...</option>
-            {filteredDoctors.map((doc) => (
+              {filteredDoctors.map((doc) => (
               <option key={doc.id} value={doc.id}>
-                {doc.name} — {doc.specialization} (₹{doc.consultation_fee})
+                {doc.name} — {doc.specialization} (₹{doc.consultation_fee ?? 0})
               </option>
             ))}
           </select>
@@ -297,7 +298,7 @@ export const BookingWidget: React.FC<BookingWidgetProps> = ({
               {selectedDoctor.qualification}
             </span>
             <span className="inline-flex items-center gap-1 font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg border border-teal-200">
-              <CreditCard className="w-3.5 h-3.5" /> ₹{selectedDoctor.consultation_fee}
+              <CreditCard className="w-3.5 h-3.5" /> ₹{selectedDoctor.consultation_fee ?? 0}
             </span>
           </div>
         </div>
