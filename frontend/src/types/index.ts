@@ -139,6 +139,9 @@ export interface AdminStats {
     staff: number;
     appointments: number;
     prescriptions: number;
+    beds_total?: number;
+    beds_available?: number;
+    beds_occupied?: number;
   };
   appointments_by_status: Record<string, number>;
   revenue: {
@@ -188,4 +191,45 @@ export interface FormularyResponse {
   disclaimer: string;
   categories: string[];
   items: FormularyItem[];
+}
+
+export type BedStatus = 'Available' | 'Occupied' | 'Reserved' | 'Maintenance';
+
+export interface HospitalBed {
+  id: number;
+  bed_code: string;
+  ward_name: string;
+  ward_type: string;
+  department_id: number | null;
+  department_name: string | null;
+  floor_wing: string;
+  daily_rate: number;
+  status: BedStatus;
+  patient_id: number | null;
+  patient_name: string | null;
+  admitted_at: string | null;
+  notes: string | null;
+  updated_at: string;
+}
+
+export interface WardSummary {
+  ward_name: string;
+  ward_type: string;
+  floor_wing: string;
+  daily_rate: number;
+  total: number;
+  available: number;
+  occupied: number;
+  reserved: number;
+  maintenance: number;
+}
+
+export interface BedsSummary {
+  total_beds: number;
+  available_beds: number;
+  occupied_beds: number;
+  reserved_beds: number;
+  maintenance_beds: number;
+  occupancy_rate: number;
+  wards: WardSummary[];
 }

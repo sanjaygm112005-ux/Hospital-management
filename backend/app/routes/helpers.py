@@ -1,6 +1,8 @@
-from app.models import Appointment, Bill, Doctor, MedicalRecord, Prescription, Staff
+from typing import Optional
+from app.models import Appointment, Bill, Doctor, HospitalBed, MedicalRecord, Prescription, Staff, User, UserRole
 from app.schemas import (
     AppointmentOut,
+    BedOut,
     BillOut,
     DoctorOut,
     MedicalRecordOut,
@@ -98,4 +100,30 @@ def serialize_staff(staff: Staff) -> StaffOut:
         designation=staff.designation,
         department_id=staff.department_id,
         department_name=staff.department.name if staff.department else None,
+    )
+
+
+def serialize_bed(bed: HospitalBed, viewer: Optional[User] = None) -> BedOut:
+    can_see_patient = False
+    if viewer is not None:
+        if viewer.role in (UserRole.ADMIN.value, UserRole.DOCTOR.value):
+            can_see_patient = True
+        elif viewer.role == UserRole.PATIENT.value and bed.patient_id == viewer.id:
+            can_see_patient = True
+
+    return BedOut(
+        id=bed.id,
+        bed_code=bed.bed_code,
+        ward_name=bed.ward_name,
+        ward_type=bed.ward_type,
+        department_id=bed.department_id,
+        department_name=bed.department.name if bed.department else None,
+        floor_wing=bed.floor_wing,
+        daily_rate=float(bed.daily_rate),
+        status=bed.status,
+        patient_id=bed.patient_id if can_see_patient else None,
+        patient_name=bed.patient.name if (can_see_patient and bed.patient) else None,
+        admitted_at=bed.admitted_at if can_see_patient else None,
+        notes=bed.notes,
+        updated_at=bed.updated_at,
     )

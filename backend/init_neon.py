@@ -8,6 +8,7 @@ from app.models import (
     Bill,
     Department,
     Doctor,
+    HospitalBed,
     MedicalRecord,
     Prescription,
     Staff,
@@ -50,6 +51,7 @@ def main() -> int:
         print(f"  Records:       {db.query(MedicalRecord).count()}")
         print(f"  Bills:         {db.query(Bill).count()}")
         print(f"  Staff:         {db.query(Staff).count()}")
+        print(f"  Hospital Beds: {db.query(HospitalBed).count()}")
     finally:
         db.close()
 

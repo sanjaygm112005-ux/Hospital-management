@@ -53,6 +53,9 @@ export const Navbar: React.FC = () => {
           <NavLink to="/departments" className={navLinkClass}>
             Departments
           </NavLink>
+          <NavLink to="/beds" className={navLinkClass}>
+            Bed Facility
+          </NavLink>
           <NavLink to="/doctors" className={navLinkClass}>
             Doctors
           </NavLink>
@@ -125,6 +128,9 @@ export const Navbar: React.FC = () => {
             </NavLink>
             <NavLink to="/departments" onClick={() => setMobileOpen(false)} className={navLinkClass}>
               Departments
+            </NavLink>
+            <NavLink to="/beds" onClick={() => setMobileOpen(false)} className={navLinkClass}>
+              Bed Facility
             </NavLink>
             <NavLink to="/doctors" onClick={() => setMobileOpen(false)} className={navLinkClass}>
               Doctors

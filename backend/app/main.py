@@ -8,6 +8,7 @@ from app.routes import (
     admin,
     appointments,
     auth,
+    beds,
     billing,
     departments,
     doctors,
@@ -65,6 +66,7 @@ app.include_router(patients.router)
 app.include_router(appointments.router)
 app.include_router(prescriptions.router)
 app.include_router(pharmacy.router)
+app.include_router(beds.router)
 app.include_router(medical_records.router)
 app.include_router(billing.router)
 app.include_router(staff.router)

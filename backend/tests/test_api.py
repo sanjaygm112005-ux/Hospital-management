@@ -361,3 +361,98 @@ def test_pharmacy_formulary_lookup(client):
     assert cat_res.status_code == 200
     assert len(cat_res.json()["items"]) == 1
     assert cat_res.json()["items"][0]["id"] == "FORM-002"
+
+
+def test_hospital_beds_and_ward_allocation(client):
+    # Public endpoints work without login and redact patient PII
+    summary = client.get("/api/beds/summary")
+    assert summary.status_code == 200, summary.text
+    assert summary.json()["total_beds"] == 15
+    assert summary.json()["available_beds"] >= 9
+
+    public_beds = client.get("/api/beds/")
+    assert public_beds.status_code == 200
+    beds_list = public_beds.json()
+    assert len(beds_list) == 15
+    assert all(b["patient_name"] is None for b in beds_list)
+
+    # Patients cannot create or assign beds
+    patient_token = _login(client, "patient1@medicare.demo", "Patient@123")
+    assert (
+        client.post(
+            "/api/beds/",
+            headers=_auth_headers(patient_token),
+            json={
+                "bed_code": "ICU-999",
+                "ward_name": "Test Ward",
+                "ward_type": "ICU",
+                "floor_wing": "Wing A",
+                "daily_rate": 4000,
+            },
+        ).status_code
+        == 403
+    )
+
+    # Admin creates a new bed and assigns it to Patient 1
+    admin_token = _login(client, "admin@medicare.demo", "Admin@123")
+    doctor_token = _login(client, "aarav.sharma@medicare.demo", "Doctor@123")
+
+    created_bed = client.post(
+        "/api/beds/",
+        headers=_auth_headers(admin_token),
+        json={
+            "bed_code": "CCU-299",
+            "ward_name": "Cardiac Care Unit (CCU)",
+            "ward_type": "Cardiac",
+            "floor_wing": "Wing A • Floor 2",
+            "daily_rate": 3200.0,
+            "notes": "Demo spare step-down bed",
+        },
+    )
+    assert created_bed.status_code == 201, created_bed.text
+    bed_id = created_bed.json()["id"]
+
+    me_p1 = client.get("/api/auth/me", headers=_auth_headers(patient_token)).json()
+    patient_id = me_p1["id"]
+
+    # Doctor assigns bed to Patient 1
+    assign = client.patch(
+        f"/api/beds/{bed_id}/assign",
+        headers=_auth_headers(doctor_token),
+        json={"status": "Occupied", "patient_id": patient_id, "notes": "Overnight observation"},
+    )
+    assert assign.status_code == 200, assign.text
+    assert assign.json()["status"] == "Occupied"
+    assert assign.json()["patient_name"] == me_p1["name"]
+
+    # Double-assigning an occupied bed to another patient returns 409 Conflict
+    patients = client.get("/api/patients/", headers=_auth_headers(admin_token)).json()
+    other_patient = next(p for p in patients if p["id"] != patient_id)
+    conflict = client.patch(
+        f"/api/beds/{bed_id}/assign",
+        headers=_auth_headers(admin_token),
+        json={"status": "Occupied", "patient_id": other_patient["id"]},
+    )
+    assert conflict.status_code == 409
+
+    # Maintenance bed cannot be assigned directly
+    maint_bed = next(b for b in beds_list if b["status"] == "Maintenance")
+    maint_err = client.patch(
+        f"/api/beds/{maint_bed['id']}/assign",
+        headers=_auth_headers(admin_token),
+        json={"status": "Occupied", "patient_id": patient_id},
+    )
+    assert maint_err.status_code == 400
+
+    # Discharge bed back to Available, then delete it
+    release = client.patch(
+        f"/api/beds/{bed_id}/assign",
+        headers=_auth_headers(doctor_token),
+        json={"status": "Available"},
+    )
+    assert release.status_code == 200
+    assert release.json()["status"] == "Available"
+    assert release.json()["patient_id"] is None
+
+    deleted = client.delete(f"/api/beds/{bed_id}", headers=_auth_headers(admin_token))
+    assert deleted.status_code == 204

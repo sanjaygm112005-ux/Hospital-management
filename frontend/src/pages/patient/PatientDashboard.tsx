@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link, Route, Routes } from 'react-router-dom';
 import {
   AlertTriangle,
+  BedDouble,
   BookOpen,
   Calendar,
   CalendarPlus,
@@ -26,6 +27,7 @@ import type {
   Prescription,
 } from '../../types';
 import { BookingWidget } from '../../components/common/BookingWidget';
+import { BedBoard } from '../../components/common/BedBoard';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { Modal } from '../../components/common/Modal';
 import {
@@ -42,6 +44,7 @@ const NAV_ITEMS: SidebarNavItem[] = [
   { to: '/patient/appointments', label: 'My Appointments', icon: <Calendar className="w-4 h-4" /> },
   { to: '/patient/prescriptions', label: 'Prescriptions', icon: <Pill className="w-4 h-4" /> },
   { to: '/patient/pharmacy', label: 'Medicine Lookup', icon: <BookOpen className="w-4 h-4" /> },
+  { to: '/patient/beds', label: 'Bed Availability', icon: <BedDouble className="w-4 h-4" /> },
   { to: '/patient/reports', label: 'Medical Reports', icon: <FileText className="w-4 h-4" /> },
   { to: '/patient/billing', label: 'Billing', icon: <CreditCard className="w-4 h-4" /> },
   { to: '/patient/profile', label: 'Profile', icon: <UserIcon className="w-4 h-4" /> },
@@ -721,6 +724,18 @@ export const PatientDashboard: React.FC = () => {
                     )}
                   </div>
                 )}
+              </div>
+            }
+          />
+
+          <Route
+            path="beds"
+            element={
+              <div className="space-y-4">
+                <h2 className="text-xl font-bold text-slate-900">
+                  Hospital Ward &amp; Bed Availability
+                </h2>
+                <BedBoard mode="patient" />
               </div>
             }
           />

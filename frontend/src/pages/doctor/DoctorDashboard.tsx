@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import {
+  BedDouble,
   Calendar,
   Clock,
   FilePlus2,
@@ -21,6 +22,7 @@ import type {
   Prescription,
   User,
 } from '../../types';
+import { BedBoard } from '../../components/common/BedBoard';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { Modal } from '../../components/common/Modal';
 import { StatusBadge } from '../../components/common/StatusBadge';
@@ -33,6 +35,7 @@ const NAV_ITEMS: SidebarNavItem[] = [
   { to: '/doctor/availability', label: 'Availability', icon: <Clock className="w-4 h-4" /> },
   { to: '/doctor/records', label: 'Consultation Records', icon: <FilePlus2 className="w-4 h-4" /> },
   { to: '/doctor/prescriptions', label: 'Prescriptions', icon: <Pill className="w-4 h-4" /> },
+  { to: '/doctor/beds', label: 'Ward & Beds', icon: <BedDouble className="w-4 h-4" /> },
 ];
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -683,6 +686,21 @@ export const DoctorDashboard: React.FC = () => {
                     </div>
                   ))
                 )}
+              </div>
+            }
+          />
+          <Route
+            path="beds"
+            element={
+              <div className="space-y-4">
+                <h2 className="text-xl font-bold text-slate-900">
+                  Ward &amp; Bed Allocation Board
+                </h2>
+                <BedBoard
+                  mode="doctor"
+                  patients={patients}
+                  onChanged={() => void loadAll()}
+                />
               </div>
             }
           />

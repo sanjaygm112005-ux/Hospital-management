@@ -336,3 +336,62 @@ class FormularyResponse(BaseModel):
     disclaimer: str
     categories: List[str]
     items: List[FormularyItemOut]
+
+
+# ---------- Hospital Bed & Ward Facility ----------
+
+class BedCreate(BaseModel):
+    bed_code: str = Field(..., min_length=2, max_length=30)
+    ward_name: str = Field(..., min_length=2, max_length=100)
+    ward_type: str = Field(..., min_length=2, max_length=50)
+    department_id: Optional[int] = None
+    floor_wing: str = Field(..., min_length=2, max_length=80)
+    daily_rate: float = Field(..., ge=0)
+    notes: Optional[str] = Field(default=None, max_length=500)
+
+
+class BedAssignUpdate(BaseModel):
+    status: str = Field(..., pattern="^(Available|Occupied|Reserved|Maintenance)$")
+    patient_id: Optional[int] = None
+    notes: Optional[str] = Field(default=None, max_length=500)
+
+
+class BedOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    bed_code: str
+    ward_name: str
+    ward_type: str
+    department_id: Optional[int] = None
+    department_name: Optional[str] = None
+    floor_wing: str
+    daily_rate: float
+    status: str
+    patient_id: Optional[int] = None
+    patient_name: Optional[str] = None
+    admitted_at: Optional[datetime] = None
+    notes: Optional[str] = None
+    updated_at: datetime
+
+
+class WardSummaryOut(BaseModel):
+    ward_name: str
+    ward_type: str
+    floor_wing: str
+    daily_rate: float
+    total: int
+    available: int
+    occupied: int
+    reserved: int
+    maintenance: int
+
+
+class BedsSummaryResponse(BaseModel):
+    total_beds: int
+    available_beds: int
+    occupied_beds: int
+    reserved_beds: int
+    maintenance_beds: int
+    occupancy_rate: float
+    wards: List[WardSummaryOut]

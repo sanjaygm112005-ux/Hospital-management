@@ -36,10 +36,10 @@ MediCare solves these challenges through a unified, database-enforced scheduling
 
 | Role | Functional Capabilities |
 | :--- | :--- |
-| **Public Visitor** | View hospital overview with live specialist unit filtering, browse departments and doctors, inspect doctor schedules and fees, check live slot availability, register as a patient (with live password strength validation), search the **Help Center (`/help`)**, and submit contact inquiries. |
-| **Patient** | Register/log in, book appointments, **reschedule** eligible (`Pending`/`Confirmed`) visits to open slots, cancel eligible visits, print **Outpatient Visit Slips**, view and print **Digital Prescriptions**, search prescribed items & the educational **Hospital Formulary Reference (`Medicine Lookup`)**, view medical reports, pay pending bills and print **Official Receipts**, and manage profile/password. |
-| **Doctor** | Secure login, view assigned appointments, confirm/complete/cancel visits, manage weekly working days and daily time slots, view assigned patient profiles, create and print **Consultation Summaries**, and issue/print structured multi-medicine **Prescriptions**. |
-| **Admin** | View hospital KPIs, appointment status progress bars, and department revenue charts; manage doctors, patients, departments, appointments, hospital staff, and billing records; export CSV operational reports; and inspect the **Admin-only SEPM Blueprint** (`/admin/sepm-blueprint`) with interactive Waterfall phases and a visual 8-table ER diagram. |
+| **Public Visitor** | View hospital overview with live specialist unit filtering, browse departments and doctors, check **live Ward & Bed Facility availability (`/beds`)**, inspect doctor schedules and fees, check live slot availability, register as a patient (with live password strength validation), search the **Help Center (`/help`)**, and submit contact inquiries. |
+| **Patient** | Register/log in, book appointments, **reschedule** eligible (`Pending`/`Confirmed`) visits to open slots, cancel eligible visits, print **Outpatient Visit Slips** (with QR verification pass), view and print **Digital Prescriptions**, search prescribed items & the educational **Hospital Formulary Reference (`Medicine Lookup`)**, inspect ward/bed availability, view medical reports, pay pending bills and print **Official Receipts**, and manage profile/password. |
+| **Doctor** | Secure login, view/search/filter assigned appointments, confirm/complete/cancel visits, manage weekly working days and daily time slots, admit/discharge patients on the **Ward & Bed Allocation Board**, view assigned patient profiles, create and print **Consultation Summaries**, and issue/print structured multi-medicine **Prescriptions**. |
+| **Admin** | View hospital KPIs, appointment status progress bars, and department revenue charts; manage doctors, patients, departments, appointments, **Hospital Beds & Wards**, hospital staff, and billing records; export CSV operational reports; and inspect the **Admin-only SEPM Blueprint** (`/admin/sepm-blueprint`). |
 
 ---
 
@@ -63,7 +63,7 @@ MediCare adopts the **Waterfall Model** as its primary SDLC methodology because 
 flowchart TD
     P1["1. Requirement Analysis (Roles, RBAC, Slot & Billing Rules)"] --> P2["2. System Design (8-Table ER Schema, OpenAPI, JWT/bcrypt)"]
     P2 --> P3["3. Implementation (FastAPI Backend + React TypeScript Frontend)"]
-    P3 --> P4["4. Testing (7 Pytest Suites + TypeScript & Vite Build)"]
+    P3 --> P4["4. Testing (8 Pytest Suites + TypeScript & Vite Build)"]
     P4 --> P5["5. Deployment (Neon PostgreSQL 18.7 Cloud + Env Config)"]
     P5 --> P6["6. Maintenance (Modular Services, New Units, CSV Audits)"]
 ```
@@ -78,7 +78,7 @@ flowchart TD
    - Built modular FastAPI backend (`models`, `schemas`, `middleware`, `services`, `routes`) and SQLAlchemy integration for Neon PostgreSQL.
    - Built responsive React + TypeScript + Tailwind CSS frontend with shared booking/password-strength/modal components, print-ready document views, and visual admin analytics.
 4. **Testing:**
-   - Verified registration, strong password enforcement (`422` on weak passwords), RBAC boundaries, slot availability, double-booking prevention (`409 Conflict`), appointment rescheduling & cancellation slot release, prescription creation, hospital formulary lookup, billing settlement, and admin CSV reports via `7` automated `pytest` integration suites and TypeScript/Vite production builds.
+   - Verified registration, strong password enforcement (`422` on weak passwords), RBAC boundaries, slot availability, double-booking prevention (`409 Conflict`), appointment rescheduling & cancellation slot release, prescription creation, hospital formulary lookup, **hospital bed & ward allocation**, billing settlement, and admin CSV reports via `8` automated `pytest` integration suites and TypeScript/Vite production builds.
 5. **Deployment:**
    - Configured environment variables via `.env.example`, Neon PostgreSQL `sslmode=require` connection strings (`init_neon.py`), CORS origins, and production Vite bundling.
 6. **Maintenance:**
@@ -261,6 +261,7 @@ erDiagram
 - **`medical_records`**: `id`, `patient_id` (FK → `users.id`), `doctor_id` (FK → `doctors.id`), `record_title`, `record_description`, `created_at`
 - **`bills`**: `id`, `patient_id` (FK → `users.id`), `appointment_id` (FK → `appointments.id`, unique), `amount`, `payment_status`, `payment_method`, `created_at`
 - **`staff`**: `id`, `name`, `email` (unique), `designation`, `department_id` (FK → `departments.id`)
+- **`hospital_beds`**: `id`, `bed_code` (unique), `ward_name`, `ward_type`, `department_id` (FK → `departments.id`), `floor_wing`, `daily_rate`, `status` (`Available|Occupied|Reserved|Maintenance`), `patient_id` (FK → `users.id`), `admitted_at`, `notes`, `updated_at`
 
 ---
 
@@ -281,6 +282,7 @@ Once the backend is running, interactive OpenAPI (Swagger) documentation is avai
 - **Medical Records (`/api/medical-records`):** `GET /`, `POST /` (Doctor), `GET /{id}`
 - **Billing (`/api/billing`):** `GET /`, `POST /{id}/pay`, `PUT /{id}` (Admin)
 - **Staff (`/api/staff`):** `GET /`, `POST /`, `PUT /{id}`, `DELETE /{id}` (Admin)
+- **Hospital Beds & Wards (`/api/beds`):** `GET /summary` (Public), `GET /` (PII-redacted publicly, full details for Doctor/Admin), `POST /` (Admin), `PATCH /{id}/assign` (Doctor/Admin), `DELETE /{id}` (Admin)
 - **Admin & Reports (`/api/admin`, `/api/reports`):** `GET /api/admin/stats`, `GET /api/reports/summary`, `GET /api/reports/export/appointments.csv`
 
 ---

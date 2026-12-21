@@ -42,6 +42,13 @@ class PaymentStatus(str, enum.Enum):
     REFUNDED = "Refunded"
 
 
+class BedStatus(str, enum.Enum):
+    AVAILABLE = "Available"
+    OCCUPIED = "Occupied"
+    RESERVED = "Reserved"
+    MAINTENANCE = "Maintenance"
+
+
 class User(Base):
     __tablename__ = "users"
 
@@ -83,6 +90,11 @@ class User(Base):
         foreign_keys="Bill.patient_id",
         cascade="all, delete-orphan",
     )
+    assigned_beds = relationship(
+        "HospitalBed",
+        back_populates="patient",
+        foreign_keys="HospitalBed.patient_id",
+    )
 
     __table_args__ = (
         CheckConstraint("role IN ('patient', 'doctor', 'admin')", name="ck_users_role"),
@@ -98,6 +110,7 @@ class Department(Base):
 
     doctors = relationship("Doctor", back_populates="department")
     staff_members = relationship("Staff", back_populates="department")
+    beds = relationship("HospitalBed", back_populates="department")
 
 
 class Doctor(Base):
@@ -221,3 +234,31 @@ class Staff(Base):
     department_id = Column(Integer, ForeignKey("departments.id", ondelete="SET NULL"), nullable=True, index=True)
 
     department = relationship("Department", back_populates="staff_members")
+
+
+class HospitalBed(Base):
+    __tablename__ = "hospital_beds"
+
+    id = Column(Integer, primary_key=True, index=True)
+    bed_code = Column(String(30), unique=True, index=True, nullable=False)
+    ward_name = Column(String(100), nullable=False, index=True)
+    ward_type = Column(String(50), nullable=False, index=True)
+    department_id = Column(Integer, ForeignKey("departments.id", ondelete="SET NULL"), nullable=True, index=True)
+    floor_wing = Column(String(80), nullable=False)
+    daily_rate = Column(Float, nullable=False, default=1200.0)
+    status = Column(String(20), nullable=False, default=BedStatus.AVAILABLE.value, index=True)
+    patient_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    admitted_at = Column(DateTime(timezone=True), nullable=True)
+    notes = Column(Text, nullable=True)
+    updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
+
+    department = relationship("Department", back_populates="beds")
+    patient = relationship("User", back_populates="assigned_beds", foreign_keys=[patient_id])
+
+    __table_args__ = (
+        CheckConstraint("daily_rate >= 0", name="ck_beds_daily_rate_non_negative"),
+        CheckConstraint(
+            "status IN ('Available', 'Occupied', 'Reserved', 'Maintenance')",
+            name="ck_beds_status",
+        ),
+    )

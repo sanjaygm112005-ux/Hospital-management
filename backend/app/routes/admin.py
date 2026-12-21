@@ -7,9 +7,11 @@ from app.middleware.auth import require_roles
 from app.models import (
     Appointment,
     AppointmentStatus,
+    BedStatus,
     Bill,
     Department,
     Doctor,
+    HospitalBed,
     PaymentStatus,
     Prescription,
     Staff,
@@ -32,6 +34,9 @@ def get_admin_stats(
     total_staff = db.query(Staff).count()
     total_appointments = db.query(Appointment).count()
     total_prescriptions = db.query(Prescription).count()
+    total_beds = db.query(HospitalBed).count()
+    available_beds = db.query(HospitalBed).filter(HospitalBed.status == BedStatus.AVAILABLE.value).count()
+    occupied_beds = db.query(HospitalBed).filter(HospitalBed.status == BedStatus.OCCUPIED.value).count()
 
     status_counts = {
         AppointmentStatus.PENDING.value: 0,
@@ -74,6 +79,9 @@ def get_admin_stats(
             "staff": total_staff,
             "appointments": total_appointments,
             "prescriptions": total_prescriptions,
+            "beds_total": total_beds,
+            "beds_available": available_beds,
+            "beds_occupied": occupied_beds,
         },
         "appointments_by_status": status_counts,
         "revenue": {

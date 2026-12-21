@@ -7,9 +7,11 @@ from app.models.models import (
     MedicalRecord,
     Bill,
     Staff,
+    HospitalBed,
     UserRole,
     AppointmentStatus,
     PaymentStatus,
+    BedStatus,
 )
 
 __all__ = [
@@ -21,7 +23,9 @@ __all__ = [
     "MedicalRecord",
     "Bill",
     "Staff",
+    "HospitalBed",
     "UserRole",
     "AppointmentStatus",
     "PaymentStatus",
+    "BedStatus",
 ]

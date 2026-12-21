@@ -7,6 +7,7 @@ import { ProtectedRoute } from './components/layout/ProtectedRoute';
 import { HomePage } from './pages/public/HomePage';
 import { AboutPage } from './pages/public/AboutPage';
 import { DepartmentsPage } from './pages/public/DepartmentsPage';
+import { BedsPage } from './pages/public/BedsPage';
 import { DoctorsPage } from './pages/public/DoctorsPage';
 import { DoctorDetailsPage } from './pages/public/DoctorDetailsPage';
 import { BookAppointmentPage } from './pages/public/BookAppointmentPage';
@@ -37,6 +38,7 @@ export function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/departments" element={<DepartmentsPage />} />
+            <Route path="/beds" element={<BedsPage />} />
             <Route path="/doctors" element={<DoctorsPage />} />
             <Route path="/doctors/:id" element={<DoctorDetailsPage />} />
             <Route path="/book-appointment" element={<BookAppointmentPage />} />

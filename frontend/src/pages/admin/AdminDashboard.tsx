@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import {
   BarChart3,
+  BedDouble,
   Building2,
   Calendar,
   CreditCard,
@@ -26,6 +27,7 @@ import type {
   StaffMember,
   User,
 } from '../../types';
+import { BedBoard } from '../../components/common/BedBoard';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { Modal } from '../../components/common/Modal';
 import { PasswordChecklist } from '../../components/common/PasswordStrength';
@@ -39,6 +41,7 @@ const NAV_ITEMS: SidebarNavItem[] = [
   { to: '/admin/patients', label: 'Patient Management', icon: <Users className="w-4 h-4" /> },
   { to: '/admin/departments', label: 'Departments', icon: <Building2 className="w-4 h-4" /> },
   { to: '/admin/appointments', label: 'Appointments', icon: <Calendar className="w-4 h-4" /> },
+  { to: '/admin/beds', label: 'Bed Management', icon: <BedDouble className="w-4 h-4" /> },
   { to: '/admin/staff', label: 'Staff Management', icon: <UserCog className="w-4 h-4" /> },
   { to: '/admin/billing', label: 'Billing Management', icon: <CreditCard className="w-4 h-4" /> },
   { to: '/admin/reports', label: 'Reports', icon: <FileBarChart2 className="w-4 h-4" /> },
@@ -380,11 +383,19 @@ export const AdminDashboard: React.FC = () => {
                         );
                       })}
                     </div>
-                    <div className="pt-3 border-t border-slate-100 text-xs text-slate-500 flex justify-between">
-                      <span>Pending Billing Dues</span>
-                      <span className="font-bold text-amber-700">
-                        ₹{(stats?.revenue.pending || 0).toFixed(0)}
-                      </span>
+                    <div className="pt-3 border-t border-slate-100 text-xs text-slate-500 space-y-1.5">
+                      <div className="flex justify-between">
+                        <span>Pending Billing Dues</span>
+                        <span className="font-bold text-amber-700">
+                          ₹{(stats?.revenue.pending || 0).toFixed(0)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Hospital Beds Free</span>
+                        <span className="font-bold text-emerald-700">
+                          {stats?.counts.beds_available ?? 0} / {stats?.counts.beds_total ?? 0}
+                        </span>
+                      </div>
                     </div>
                   </div>
 
@@ -926,7 +937,25 @@ export const AdminDashboard: React.FC = () => {
             }
           />
 
-          {/* 9. Admin-Only SEPM Blueprint */}
+          {/* 9. Bed & Ward Management */}
+          <Route
+            path="beds"
+            element={
+              <div className="space-y-4">
+                <h2 className="text-xl font-bold text-slate-900">
+                  Hospital Bed &amp; Ward Facility Management
+                </h2>
+                <BedBoard
+                  mode="admin"
+                  patients={patients}
+                  departments={departments}
+                  onChanged={() => void loadAll()}
+                />
+              </div>
+            }
+          />
+
+          {/* 10. Admin-Only SEPM Blueprint */}
           <Route path="sepm-blueprint" element={<SepmBlueprintPage />} />
         </Routes>
       )}

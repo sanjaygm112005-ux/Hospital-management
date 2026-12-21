@@ -1,12 +1,14 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from sqlalchemy.orm import Session
 
 from app.models import (
     Appointment,
     AppointmentStatus,
+    BedStatus,
     Bill,
     Department,
     Doctor,
+    HospitalBed,
     MedicalRecord,
     PaymentStatus,
     Prescription,
@@ -23,6 +25,7 @@ def seed_demo_data(db: Session) -> None:
     if no users exist yet. Safe to call repeatedly (idempotent).
     """
     if db.query(User).first() is not None:
+        seed_hospital_beds(db)
         return
 
     # 1. One Admin (Demo)
@@ -391,4 +394,208 @@ def seed_demo_data(db: Session) -> None:
             )
         )
 
+    db.commit()
+    seed_hospital_beds(db)
+
+
+def seed_hospital_beds(db: Session) -> None:
+    """
+    Idempotently seed hospital ward & bed facility data if no beds exist yet.
+    Safe to run against existing Neon PostgreSQL databases without touching users.
+    """
+    if db.query(HospitalBed).first() is not None:
+        return
+
+    dept_by_name = {d.name: d.id for d in db.query(Department).all()}
+    patient_by_email = {
+        u.email: u.id
+        for u in db.query(User).filter(User.role == UserRole.PATIENT.value).all()
+    }
+    now = datetime.now(timezone.utc)
+
+    beds_seed = [
+        {
+            "bed_code": "ICU-101",
+            "ward_name": "Intensive Care Unit (ICU)",
+            "ward_type": "ICU",
+            "department_id": dept_by_name.get("Cardiology"),
+            "floor_wing": "Wing A • Floor 3",
+            "daily_rate": 4500.0,
+            "status": BedStatus.AVAILABLE.value,
+            "patient_id": None,
+            "admitted_at": None,
+            "notes": "Ventilator & multiparameter monitor ready",
+        },
+        {
+            "bed_code": "ICU-102",
+            "ward_name": "Intensive Care Unit (ICU)",
+            "ward_type": "ICU",
+            "department_id": dept_by_name.get("Cardiology"),
+            "floor_wing": "Wing A • Floor 3",
+            "daily_rate": 4500.0,
+            "status": BedStatus.OCCUPIED.value if patient_by_email.get("patient2@medicare.demo") else BedStatus.AVAILABLE.value,
+            "patient_id": patient_by_email.get("patient2@medicare.demo"),
+            "admitted_at": now - timedelta(days=1) if patient_by_email.get("patient2@medicare.demo") else None,
+            "notes": "24/7 telemetry & central oxygen line active (Demo)",
+        },
+        {
+            "bed_code": "ICU-103",
+            "ward_name": "Intensive Care Unit (ICU)",
+            "ward_type": "ICU",
+            "department_id": dept_by_name.get("Neurology"),
+            "floor_wing": "Wing A • Floor 3",
+            "daily_rate": 4500.0,
+            "status": BedStatus.MAINTENANCE.value,
+            "patient_id": None,
+            "admitted_at": None,
+            "notes": "Scheduled biomedical sensor calibration",
+        },
+        {
+            "bed_code": "CRD-201",
+            "ward_name": "Cardiac Care Unit (CCU)",
+            "ward_type": "Cardiac",
+            "department_id": dept_by_name.get("Cardiology"),
+            "floor_wing": "Wing A • Floor 2",
+            "daily_rate": 3200.0,
+            "status": BedStatus.AVAILABLE.value,
+            "patient_id": None,
+            "admitted_at": None,
+            "notes": "Continuous ECG step-down monitoring bed",
+        },
+        {
+            "bed_code": "CRD-202",
+            "ward_name": "Cardiac Care Unit (CCU)",
+            "ward_type": "Cardiac",
+            "department_id": dept_by_name.get("Cardiology"),
+            "floor_wing": "Wing A • Floor 2",
+            "daily_rate": 3200.0,
+            "status": BedStatus.OCCUPIED.value if patient_by_email.get("patient5@medicare.demo") else BedStatus.AVAILABLE.value,
+            "patient_id": patient_by_email.get("patient5@medicare.demo"),
+            "admitted_at": now - timedelta(hours=18) if patient_by_email.get("patient5@medicare.demo") else None,
+            "notes": "Preventive cardiac telemetry observation (Demo)",
+        },
+        {
+            "bed_code": "GEN-301",
+            "ward_name": "General Medicine Ward",
+            "ward_type": "General",
+            "department_id": None,
+            "floor_wing": "Wing B • Floor 1",
+            "daily_rate": 1200.0,
+            "status": BedStatus.AVAILABLE.value,
+            "patient_id": None,
+            "admitted_at": None,
+            "notes": "Semi-private bed with wall oxygen outlet",
+        },
+        {
+            "bed_code": "GEN-302",
+            "ward_name": "General Medicine Ward",
+            "ward_type": "General",
+            "department_id": None,
+            "floor_wing": "Wing B • Floor 1",
+            "daily_rate": 1200.0,
+            "status": BedStatus.AVAILABLE.value,
+            "patient_id": None,
+            "admitted_at": None,
+            "notes": "Semi-private recovery bed with nurse call button",
+        },
+        {
+            "bed_code": "GEN-303",
+            "ward_name": "General Medicine Ward",
+            "ward_type": "General",
+            "department_id": dept_by_name.get("Neurology"),
+            "floor_wing": "Wing B • Floor 1",
+            "daily_rate": 1200.0,
+            "status": BedStatus.OCCUPIED.value if patient_by_email.get("patient4@medicare.demo") else BedStatus.AVAILABLE.value,
+            "patient_id": patient_by_email.get("patient4@medicare.demo"),
+            "admitted_at": now - timedelta(hours=10) if patient_by_email.get("patient4@medicare.demo") else None,
+            "notes": "Overnight migraine observation stay (Demo)",
+        },
+        {
+            "bed_code": "GEN-304",
+            "ward_name": "General Medicine Ward",
+            "ward_type": "General",
+            "department_id": dept_by_name.get("Dermatology"),
+            "floor_wing": "Wing B • Floor 1",
+            "daily_rate": 1500.0,
+            "status": BedStatus.RESERVED.value if patient_by_email.get("patient6@medicare.demo") else BedStatus.AVAILABLE.value,
+            "patient_id": patient_by_email.get("patient6@medicare.demo"),
+            "admitted_at": None,
+            "notes": "Reserved for scheduled morning day-care procedure (Demo)",
+        },
+        {
+            "bed_code": "PED-401",
+            "ward_name": "Pediatric Care Ward",
+            "ward_type": "Pediatric",
+            "department_id": dept_by_name.get("Pediatrics"),
+            "floor_wing": "Wing A • Floor 1",
+            "daily_rate": 1800.0,
+            "status": BedStatus.AVAILABLE.value,
+            "patient_id": None,
+            "admitted_at": None,
+            "notes": "Child-safe crib/bed with parent attendant recliner",
+        },
+        {
+            "bed_code": "PED-402",
+            "ward_name": "Pediatric Care Ward",
+            "ward_type": "Pediatric",
+            "department_id": dept_by_name.get("Pediatrics"),
+            "floor_wing": "Wing A • Floor 1",
+            "daily_rate": 1800.0,
+            "status": BedStatus.AVAILABLE.value,
+            "patient_id": None,
+            "admitted_at": None,
+            "notes": "Pediatric observation & nebulizer unit ready",
+        },
+        {
+            "bed_code": "ORT-501",
+            "ward_name": "Orthopedic Recovery Ward",
+            "ward_type": "Orthopedic",
+            "department_id": dept_by_name.get("Orthopedics"),
+            "floor_wing": "Wing C • Floor 1",
+            "daily_rate": 2200.0,
+            "status": BedStatus.AVAILABLE.value,
+            "patient_id": None,
+            "admitted_at": None,
+            "notes": "Motorized orthopedic traction recovery bed",
+        },
+        {
+            "bed_code": "ORT-502",
+            "ward_name": "Orthopedic Recovery Ward",
+            "ward_type": "Orthopedic",
+            "department_id": dept_by_name.get("Orthopedics"),
+            "floor_wing": "Wing C • Floor 1",
+            "daily_rate": 2200.0,
+            "status": BedStatus.OCCUPIED.value if patient_by_email.get("patient3@medicare.demo") else BedStatus.AVAILABLE.value,
+            "patient_id": patient_by_email.get("patient3@medicare.demo"),
+            "admitted_at": now - timedelta(days=2) if patient_by_email.get("patient3@medicare.demo") else None,
+            "notes": "Post-arthroscopy mobility rehab monitoring (Demo)",
+        },
+        {
+            "bed_code": "EMG-001",
+            "ward_name": "Emergency & Trauma Bay",
+            "ward_type": "Emergency",
+            "department_id": None,
+            "floor_wing": "Wing A • Ground Floor",
+            "daily_rate": 2500.0,
+            "status": BedStatus.AVAILABLE.value,
+            "patient_id": None,
+            "admitted_at": None,
+            "notes": "Rapid triage stabilization & crash-cart bay ready",
+        },
+        {
+            "bed_code": "EMG-002",
+            "ward_name": "Emergency & Trauma Bay",
+            "ward_type": "Emergency",
+            "department_id": None,
+            "floor_wing": "Wing A • Ground Floor",
+            "daily_rate": 2500.0,
+            "status": BedStatus.AVAILABLE.value,
+            "patient_id": None,
+            "admitted_at": None,
+            "notes": "24/7 emergency observation stretcher bed",
+        },
+    ]
+
+    for item in beds_seed:
+        db.add(HospitalBed(**item))
     db.commit()
